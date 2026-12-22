@@ -20,7 +20,7 @@ function animateScenes() {
   function paint() {
     const p = scene.progress;
     const blue = ease(clamp(p / .55));
-    const green = ease(clamp((p - 1.06) / .78));
+    const green = ease(clamp((p - 1.06) / .92));
     main.style.backgroundColor = green > 0
       ? `color-mix(in srgb, var(--about-blue), var(--pine) ${green * 100}%)`
       : `color-mix(in srgb, var(--paper), var(--about-blue) ${blue * 100}%)`;

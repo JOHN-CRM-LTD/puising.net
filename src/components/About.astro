@@ -6,13 +6,15 @@ interface Props { copy: Copy }
 const { copy } = Astro.props;
 ---
 <section class="about" id="about" aria-labelledby="about-heading">
-  <div class="portrait">
-    <img loading="lazy" src={meet.src} alt="" width={meet.width} height={meet.height} />
-  </div>
-  <div class="story">
-    <div class="label">( 02 ) &emsp; {copy.about}</div>
-    <h2 id="about-heading">{copy.meet}</h2>
-    <p>{copy.overview}</p>
+  <div class="about-frame">
+    <div class="portrait">
+      <img loading="lazy" src={meet.src} alt="" width={meet.width} height={meet.height} />
+    </div>
+    <div class="story">
+      <div class="label">( 02 ) &emsp; {copy.about}</div>
+      <h2 id="about-heading">{copy.meet}</h2>
+      <p>{copy.overview}</p>
+    </div>
   </div>
 </section>
 <section class="approach" id="approach" aria-labelledby="teaching-heading">
@@ -46,15 +48,20 @@ const { copy } = Astro.props;
   </div>
 </section>
 <style>
-  .about, .approach {
+  .about { color: white; background: var(--about-blue); }
+  .about-frame, .approach {
     min-height: calc(100svh - var(--header));
     display: grid; align-items: center;
   }
-  .about {
+  .about-frame {
     position: relative; isolation: isolate;
     min-height: max(48vw, 100svh - var(--header));
     padding: var(--section) var(--gutter);
-    color: white; background: var(--about-blue);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    /* Keep the photo and copy together for a short stretch of native scroll. */
+    .about-frame { position: sticky; top: var(--header); }
+    .about::after { content: ''; display: block; height: 22svh; }
   }
   .portrait {
     position: absolute; inset: 0; z-index: -1; overflow: clip;
@@ -99,7 +106,7 @@ const { copy } = Astro.props;
   .sign { margin-left: 1em; }
   .question p { color: var(--secondary); padding: 0 6% 1.65em var(--indent); }
   @media (max-width: 760px), (max-aspect-ratio: 6/5) {
-    .about { padding: 0; grid-template-rows: 1fr auto; }
+    .about-frame { padding: 0; grid-template-rows: 1fr auto; }
     .story { margin: 0; width: 100%; padding: var(--section) var(--gutter) 32px; }
     .portrait {
       position: relative; order: 1; height: clamp(64vw, 45svh, 92vw);

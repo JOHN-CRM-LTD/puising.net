@@ -9,37 +9,49 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 
     const main = page.locator('main');
     const portrait = page.locator('.portrait');
     const colour = () => main.evaluate(el => getComputedStyle(el).backgroundColor);
-    const scrollToSection = (id: string, block: ScrollLogicalPosition) =>
-      page.locator(id).evaluate((el, block) => el.scrollIntoView({ block, behavior: 'instant' }), block);
+    const scrollToSection = (id: string) =>
+      page.locator(id).evaluate(el => el.scrollIntoView({ block: 'start', behavior: 'instant' }));
 
     await expect(page.locator('#about-heading')).toBeInViewport();
     await expect(page.locator('#about')).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
     await expect(portrait).toHaveCSS('opacity', '1');
-    expect((await page.locator('#about').boundingBox())!.height).toBeGreaterThanOrEqual(
+    expect((await page.locator('.about-frame').boundingBox())!.height).toBeGreaterThanOrEqual(
       viewport.height - (await page.locator('header').boundingBox())!.height - 1,
     );
     const blue = await colour();
+
+    // A short scroll should hold the whole composition, including the text.
+    await scrollToSection('#about');
+    const story = page.locator('#about .story');
+    const initialY = (await story.boundingBox())!.y;
+    await page.evaluate(() => scrollBy({ top: innerHeight * .18, behavior: 'instant' }));
+    expect(Math.abs((await story.boundingBox())!.y - initialY)).toBeLessThan(2);
+    await expect(portrait).toHaveCSS('opacity', '1');
+    expect(await colour()).toBe(blue);
 
     // Put the join halfway down the screen and wait for an intermediate frame.
     await page.locator('#approach').evaluate(el => {
       const halfway = (innerHeight + document.querySelector('header')!.offsetHeight) / 2;
       scrollBy({ top: el.getBoundingClientRect().top - halfway, behavior: 'instant' });
     });
-    await expect.poll(() => portrait.evaluate(el => Number(getComputedStyle(el).opacity))).toBeLessThan(.6);
+    const opacity = () => portrait.evaluate(el => Number(getComputedStyle(el).opacity));
+    await expect.poll(opacity).toBeLessThan(.6);
+    expect(await opacity()).toBeGreaterThan(.5);
     const blend = await colour();
     expect(blend).not.toBe(blue);
     await expect(page.locator('#approach')).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
 
-    await scrollToSection('#approach', 'start');
+    await scrollToSection('#approach');
     await expect(portrait).toHaveCSS('opacity', '0');
     const green = await colour();
     expect(green).not.toBe(blend);
     await expect(page.locator('#faq')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
 
-    await scrollToSection('#about', 'start');
+    await scrollToSection('#about');
     await expect(portrait).toHaveCSS('opacity', '1');
     await expect.poll(colour).toBe(blue);
     await page.emulateMedia({ reducedMotion: 'reduce' });
+    await expect(page.locator('.about-frame')).toHaveCSS('position', 'relative');
     await expect(page.locator('#approach')).toHaveCSS('background-color', 'rgb(16, 46, 37)');
     await expect(portrait).toHaveCSS('opacity', '1');
   });
