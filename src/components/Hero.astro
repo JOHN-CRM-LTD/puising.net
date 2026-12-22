@@ -14,17 +14,13 @@ const { copy } = Astro.props;
     <img src={campaign.src} width={campaign.width} height={campaign.height} alt="" fetchpriority="high" />
   </div>
   <div class="shell hero-copy">
-    <div class="intro">
-      <div class="location"><span class="label">( {copy.category} )</span>{copy.city}</div>
-      <nav class="subjects" aria-label={copy.programmes}>
-        {copy.courses.map((c,i) => <a href="#programmes" data-course={i} tabindex="0">{c.tag}</a>)}
-      </nav>
-    </div>
+    <nav class="subjects" aria-label={copy.programmes}>
+      {copy.courses.map((c,i) => <a href="#programmes" data-course={i} tabindex="0">{c.tag}</a>)}
+    </nav>
     <div class="lead">
       <h1 id="name" lang="en">
         <span>Go further,</span>{' '}<span>one lesson</span>{' '}<span>at a time.</span>
       </h1>
-      <p>{copy.introduction}</p>
       <Pill class="light explore" direction="down" href="#programmes">{copy.explore}</Pill>
     </div>
     <ul class="highlights">
@@ -84,13 +80,7 @@ const { copy } = Astro.props;
     --space: clamp(17px, min(1.7vw,2.7svh), 33px);
     width: 42%; min-height: min(100svh,75vw);
     display: flex; flex-direction: column; align-items: flex-start;
-    padding-top: calc(var(--header) + .6vw); padding-bottom: clamp(28px, 3.2vw, 70px);
-  }
-  .intro, .highlights { border-top: 1px solid #ffffff69; width: 100%; }
-  .location {
-    display: flex; justify-content: space-between; align-items: center;
-    font-weight: 620; font-size: clamp(14px,1.12vw,22px);
-    margin: 1vw 0 1.35vw;
+    padding-top: calc(var(--header) + var(--space)); padding-bottom: clamp(28px, 3.2vw, 70px);
   }
   .subjects { display: flex; flex-wrap: wrap; gap: clamp(5px,.52vw,12px); }
   .subjects a {
@@ -103,24 +93,22 @@ const { copy } = Astro.props;
   .subjects a::before { content: ''; width: .45em; aspect-ratio: 1; border-radius: 50%; background: var(--lime); }
   .subjects a:is(:hover,:focus-visible) { color: var(--black); background: white; }
   .subjects a:is(:hover,:focus-visible)::before { background: var(--pine); }
-  .lead { margin-top: auto; padding-block: clamp(36px,5svh,90px) var(--space); }
+  .lead {
+    flex: 1 0 auto; display: flex; flex-direction: column; justify-content: space-evenly;
+    padding-block: clamp(32px,min(6svh,4vw),90px) 12px;
+  }
   h1 {
+    margin-bottom: clamp(26px,3.6svh,44px);
     font-size: clamp(64px,min(5.91vw,9.6svh),145px); line-height: .935;
     letter-spacing: -.04em; word-spacing: .025em; font-weight: 650;
   }
   h1 span { display: block; }
-  .lead p {
-    max-width: 20em; font-size: clamp(17px,1.36vw,28px);
-    line-height: 1.36; letter-spacing: -.023em; font-weight: 540;
-    margin-block: var(--space); text-wrap: balance;
-  }
-  .lead p:lang(zh) { line-height: 1.6; letter-spacing: .025em; max-width: 18em; text-wrap: pretty; }
   .lead :global(.pill) { font-size: clamp(15px,1.09vw,21px); padding: .42em .42em .42em 1.32em; }
   .lead :global(.disc) { width: 2.45em; }
   .highlights {
     display: grid; grid-template-columns: 31% 37% 32%;
     list-style: none; padding: .95vw 0 0;
-    width: 36vw;
+    width: 36vw; border-top: 1px solid #ffffff69;
   }
   .highlights li {
     font-size: clamp(12px,1vw,20px); font-weight: 530; line-height: 1.38;
@@ -162,7 +150,7 @@ const { copy } = Astro.props;
     .entering h1 span { animation: rise .67s var(--ease) 1.05s both; }
     .entering h1 span:nth-child(2) { animation-delay: 1.12s; }
     .entering h1 span:last-child { animation-delay: 1.19s; }
-    .entering .lead p, .entering .lead :global(.pill) { animation: arrive .55s 1.24s both; }
+    .entering .lead :global(.pill) { animation: arrive .55s 1.24s both; }
   }
   @keyframes deal { from { opacity: 0; transform: translateY(20%) rotate(-12deg); } }
   @keyframes open { to { transform: scale(1.45); } }
@@ -172,19 +160,15 @@ const { copy } = Astro.props;
   @media (min-width: 761px) and (max-aspect-ratio: 4/3) {
     .hero-copy { width: 47%; }
     .highlights { width: 36vw; }
-    .lead p { max-width: 35vw; }
   }
   @media (max-width: 760px) {
     .hero { background: linear-gradient(155deg,#16497b,#598eb7); }
     .hero-copy { width: auto; min-height: 100svh; padding: calc(var(--header) + 9px) 0 min(71vw,47svh); }
     .sky { inset: auto 0 0; height: min(76vw,50svh); mask-image: linear-gradient(transparent,black 13%); }
     .sky img { object-position: right 10%; width: 100%; height: 100%; mask-image: none; }
-    .sky::after, .location { display: none; }
-    .intro { border-top: 0; }
-    .lead { padding-top: clamp(19px,2.5svh,40px); }
+    .sky::after { display: none; }
+    .lead { padding-top: clamp(15px,2svh,36px); }
     h1 { font-size: clamp(50px,min(15.7vw,8.2svh),78px); line-height: .94; }
-    .lead p { max-width: 21em; font-size: 16px; }
-    .lead p:lang(zh) { max-width: 22em; }
     .lead :global(.pill) { font-size: 14px; padding: 5px 5px 5px 17px; }
     .subjects a { padding: .6em .8em; }
     .highlights { width: min(100%,440px); padding-top: 12px; grid-template-columns: 32% 36% 32%; }
