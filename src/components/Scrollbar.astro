@@ -1,0 +1,89 @@
+<div class="page-scrollbar" aria-hidden="true">
+  <div class="scroll-thumb"></div>
+</div>
+
+<style>
+  .page-scrollbar {
+    display: none; position: fixed; inset: 6px 0 6px auto; z-index: 8;
+    width: 18px; opacity: 0; transition: opacity .32s ease;
+    pointer-events: none; user-select: none;
+  }
+  /* Keep the native scrollbar until the overlay is ready, and in forced colors. */
+  @media (forced-colors: none) {
+    :global(html.has-scrollbar) { scrollbar-width: none; }
+    :global(.has-scrollbar) .page-scrollbar { display: block; }
+  }
+  .scroll-thumb {
+    width: 5px; margin: auto; border-radius: 999px;
+    background: rgb(180 180 180 / 75%);
+    transition: width .18s var(--ease);
+  }
+  .page-scrollbar.scrolling { opacity: .85; transition-duration: .1s; }
+  @media (hover: hover) and (pointer: fine) {
+    .page-scrollbar { pointer-events: auto; touch-action: none; }
+    .page-scrollbar:is(:hover, :active) { opacity: 1; transition-duration: .1s; }
+    .page-scrollbar:is(:hover, :active) .scroll-thumb { width: 7px; }
+  }
+  @media (pointer: coarse) {
+    .page-scrollbar { width: 10px; }
+    .scroll-thumb { width: 4px; }
+  }
+</style>
+
+<script>
+  const root = document.documentElement;
+  const track = document.querySelector<HTMLElement>('.page-scrollbar')!;
+  const thumb = track.querySelector<HTMLElement>('.scroll-thumb')!;
+  let range = 0;
+  let travel = 0;
+  let idleTimer: number;
+
+  function position() {
+    if (!range) return;
+    const progress = Math.max(0, Math.min(1, window.scrollY / range));
+    thumb.style.transform = `translateY(${progress * travel}px)`;
+  }
+
+  function measure() {
+    range = root.scrollHeight - root.clientHeight;
+    root.classList.toggle('has-scrollbar', range > 0);
+    const length = track.clientHeight;
+    const height = Math.min(length, Math.max(36, length * root.clientHeight / root.scrollHeight));
+    thumb.style.height = height + 'px';
+    travel = length - height;
+    position();
+  }
+
+  if (CSS.supports('scrollbar-width: none')) {
+    // Disclosures and the enquiry form can change the page height without a resize.
+    const observer = new ResizeObserver(measure);
+    observer.observe(document.body);
+    observer.observe(track);
+    window.addEventListener('resize', measure);
+    measure();
+    window.addEventListener('scroll', () => {
+      position();
+      track.classList.add('scrolling');
+      clearTimeout(idleTimer);
+      idleTimer = window.setTimeout(() => track.classList.remove('scrolling'), 900);
+    }, { passive: true });
+  }
+
+  // Drag from the grab point, or centre the thumb on a click in the track.
+  let offset = 0;
+  function seek(event: PointerEvent) {
+    window.scrollTo({ top: (event.clientY - offset) * range / travel, behavior: 'instant' });
+  }
+  track.addEventListener('pointerdown', event => {
+    if (event.button !== 0 || !event.isPrimary || travel <= 0) return;
+    event.preventDefault();
+    const rect = thumb.getBoundingClientRect();
+    const onThumb = event.clientY >= rect.top && event.clientY <= rect.bottom;
+    offset = track.getBoundingClientRect().top + (onThumb ? event.clientY - rect.top : rect.height / 2);
+    track.setPointerCapture(event.pointerId);
+    if (!onThumb) seek(event);
+  });
+  track.addEventListener('pointermove', event => {
+    if (track.hasPointerCapture(event.pointerId)) seek(event);
+  });
+</script>

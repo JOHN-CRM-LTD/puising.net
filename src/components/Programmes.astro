@@ -49,17 +49,15 @@ const photos = [tuition, admissions, adult];
     transition: opacity .45s ease, transform .85s var(--ease);
   }
   .gallery .active { opacity: 1; transform: none; }
-  .courses { --indent: clamp(38px,3.8vw,92px); border-bottom: 1px solid var(--line); }
-  .course { border-top: 1px solid var(--line); }
+  .courses { --indent: clamp(38px,3.8vw,92px); }
+  .course + .course { border-top: 1px solid var(--line); }
   summary {
     display: grid; grid-template-columns: var(--indent) 1fr auto;
     align-items: center; padding-block: 1.62vw; min-height: 72px;
   }
   summary .display {
     font-size: clamp(22px,2.25vw,52px); line-height: 1.08; padding-right: .5em;
-    transition: translate .3s var(--ease);
   }
-  summary:hover .display { translate: 5px; }
   .course-info { padding: 0 .5vw clamp(22px,2vw,46px) var(--indent); }
   .course-info p { max-width: 48ch; margin-bottom: 1.35em; color: var(--secondary); }
   @media (max-width: 1000px) {

@@ -65,6 +65,11 @@ const { copy } = Astro.props;
     color: white; background: linear-gradient(150deg,#295e92,#4b83b2 58%,#6799c1);
   }
   .sky, .sky::after { position: absolute; inset: 0; z-index: -1; }
+  :global([data-theme="dark"]) .sky { filter: brightness(.68) saturate(.84); }
+  :global([data-theme="dark"]) .hero { background: linear-gradient(155deg,#0a213f,#234461); }
+  :global([data-theme="dark"]) .sky::after {
+    background: linear-gradient(95deg,#091b36e0,#0a244a96 32%,transparent 76%);
+  }
   .sky img {
     position: absolute; bottom: 0; right: 0; height: min(100%, 58.5vw); width: 93.5%;
     object-fit: cover; object-position: center 16%;
@@ -96,7 +101,7 @@ const { copy } = Astro.props;
     transition: background .3s, color .3s;
   }
   .subjects a::before { content: ''; width: .45em; aspect-ratio: 1; border-radius: 50%; background: var(--lime); }
-  .subjects a:is(:hover,:focus-visible) { color: var(--ink); background: white; }
+  .subjects a:is(:hover,:focus-visible) { color: var(--black); background: white; }
   .subjects a:is(:hover,:focus-visible)::before { background: var(--pine); }
   .lead { margin-top: auto; padding-block: clamp(36px,5svh,90px) var(--space); }
   h1 {
@@ -124,7 +129,7 @@ const { copy } = Astro.props;
   .highlights li + li { padding-left: 1.6vw; border-left: 1px solid #ffffff66; }
   .highlights strong { display: block; font-size: clamp(29px,3.07vw,72px); margin-bottom: .13em; letter-spacing: -.035em; }
   .ticker {
-    overflow: hidden; background: #153d32; color: #f6f5e9;
+    overflow: hidden; background: var(--ticker, #153d32); color: #f6f5e9;
     font: 570 clamp(28px,3.1vw,72px)/1.12 var(--display); letter-spacing: -.04em;
     padding-block: .38em;
   }
@@ -132,12 +137,11 @@ const { copy } = Astro.props;
   .track { animation: travel 38s linear infinite; }
   .track div { min-width: 100vw; justify-content: space-around; }
   .track :global(svg) { margin-inline: .85em; color: var(--lime); width: .67em; }
-  .ticker:hover .track { animation-play-state: paused; }
   @keyframes travel { to { transform: translateX(-50%); } }
   .opening { display: none; }
   @media (prefers-reduced-motion: no-preference) {
     .entering .opening {
-      position: absolute; inset: 0; z-index: 7; background: white;
+      position: absolute; inset: 0; z-index: 7; background: var(--paper);
       display: grid; place-items: center; pointer-events: none;
       animation: unveil .58s .84s cubic-bezier(.77,0,.16,1) both;
     }

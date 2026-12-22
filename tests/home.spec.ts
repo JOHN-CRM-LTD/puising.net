@@ -108,16 +108,19 @@ test('no overflow or missing artwork across breakpoints and languages', async ({
         return image.decode();
       }));
     });
-    for (const width of [320, 390, 760, 768, 1024, 1440, 1920]) {
+    for (const width of [320, 351, 390, 421, 760, 768, 901, 1024, 1051, 1440, 1920]) {
       await page.setViewportSize({ width, height: 820 });
       const layout = await page.evaluate(() => ({
         width: document.documentElement.scrollWidth,
         title: document.querySelector('h1')!.getBoundingClientRect().right,
         action: document.querySelector('.enquire')!.getBoundingClientRect().height,
+        headerWidth: document.querySelector('.masthead-inner')!.scrollWidth,
+        headerSpace: document.querySelector('.masthead-inner')!.clientWidth,
       }));
       expect(layout.width, path + ' @' + width).toBe(width);
       expect(layout.title).toBeLessThan(width);
       expect(layout.action).toBeGreaterThanOrEqual(44);
+      expect(layout.headerWidth, path + ' header @' + width).toBeLessThanOrEqual(layout.headerSpace + 10);
     }
   }
   expect(failures).toEqual([]);
@@ -147,6 +150,11 @@ test.describe('touch navigation', () => {
     await expect(row.locator('.course-info')).toBeVisible();
     await row.locator('a').tap();
     await expect(page.locator('#contact-name')).toBeInViewport();
+    await page.getByRole('combobox').tap();
+    await page.getByRole('option').last().tap();
+    await expect(page.locator('textarea')).toHaveValue(/商科/);
+    await page.getByRole('switch').tap();
+    await expect(page.getByRole('switch')).toBeChecked();
     await page.locator('.bottom a').last().tap();
     await expect(page.locator('.explore')).toBeInViewport();
   });
@@ -175,13 +183,14 @@ test('course shortcuts select matching photos, descriptions and editable enquiry
     await expect(message).toBeInViewport();
     await expect(message).toHaveValue(new RegExp(subject));
     await message.fill('Please tell me about ' + subject);
-    await page.locator('.draft button').click();
+    await page.getByRole('button', { name: 'Copy message' }).click();
     await expect(page.locator('[role=status]')).toHaveText('Message copied');
     await expect(page.locator('body')).toHaveAttribute('data-copied', 'Please tell me about ' + subject);
     await page.locator('.bottom a').last().click();
   }
   await page.locator('.enquire').click();
-  await page.locator('.draft select').selectOption({ index: 1 });
+  await page.getByRole('combobox').click();
+  await page.getByRole('option').nth(1).click();
   await expect(page.locator('.draft textarea')).toHaveValue('Please tell me about mainland China');
   await expect(page.locator('[role=status]')).toBeEmpty();
   await page.locator('.planner summary').click();
@@ -199,10 +208,79 @@ test('FAQ, draft and clipboard fallback work without external requests', async (
   await q.locator('summary').click();
   await expect(q.locator('p')).toContainText('mainland China');
   await page.locator('.enquire').click();
-  await page.locator('.draft button').click();
+  await page.getByRole('button', { name: 'Copy message' }).click();
   await expect(page.locator('.draft textarea')).toBeFocused();
   await expect(page.locator('[role=status]')).toContainText('Select the text');
   await checkAccessibility(page);
+});
+
+test('programme choices support keyboard, cancellation and a growing borderless message', async ({ page }) => {
+  await page.goto('/en/#enquire');
+  const trigger = page.getByRole('combobox');
+  const message = page.locator('textarea');
+  await expect(trigger).toHaveCSS('border-top-width', '0px');
+  await expect(message).toHaveCSS('resize', 'none');
+  await expect(message).toHaveCSS('border-top-width', '0px');
+  const initial = (await message.boundingBox())!.height;
+  const text = 'My question about tuition.\n'.repeat(8);
+  await message.fill(text);
+  await expect.poll(async () => (await message.boundingBox())!.height).toBeGreaterThan(initial);
+  await trigger.press('Enter');
+  await trigger.press('ArrowDown');
+  await expect(trigger).toHaveAttribute('aria-activedescendant', 'programme-option-1');
+  await trigger.press('Escape');
+  await expect(trigger).toBeFocused();
+  await expect(message).toHaveValue(text);
+  await trigger.press('End');
+  await trigger.press('Enter');
+  await expect(message).toHaveValue(/business/);
+  await trigger.click();
+  await expect(page.getByRole('option', { selected: true })).toContainText('Business');
+  await page.locator('.draft h3').click();
+  await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+  await trigger.press('Home');
+  await trigger.press('Space');
+  await expect(message).toHaveValue(text);
+});
+
+test('night mode persists across languages, with accessible menus and no underlines', async ({ page }) => {
+  await page.goto('/en/');
+  const toggle = page.getByRole('switch');
+  await expect(toggle).not.toBeChecked();
+  await toggle.press('Space');
+  await expect(toggle).toBeChecked();
+  await expect(page.locator('html')).toHaveCSS('color-scheme', 'dark');
+  await page.locator('.enquire').click();
+  await expect(page.locator('.bottom')).toHaveCSS('border-top-width', '0px');
+  await expect(page.locator('.bottom [aria-current]')).toHaveCSS('text-decoration-line', 'none');
+  await page.getByRole('combobox').click();
+  await checkAccessibility(page);
+  await page.locator('.language-picker summary').click();
+  await expect(page.locator('.language-picker [aria-current]')).toHaveCSS('text-decoration-line', 'none');
+  await page.locator('.language-picker a[hreflang="zh-Hans"]').click();
+  await expect(page).toHaveURL('/zh-hans/#enquire');
+  await expect(toggle).toBeChecked();
+  await toggle.click();
+  await page.reload();
+  await expect(toggle).not.toBeChecked();
+  await expect(page.locator('html')).toHaveCSS('color-scheme', 'light');
+});
+
+test('animated switch works without storage and keeps the current draft', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.addInitScript(() => {
+    Object.defineProperty(window, 'localStorage', { get() { throw new DOMException('Blocked'); } });
+  });
+  await page.goto('/en/#enquire');
+  const toggle = page.getByRole('switch');
+  await page.locator('textarea').fill('Existing message');
+  await toggle.click();
+  await expect(toggle).toBeChecked();
+  await expect(page.locator('textarea')).toHaveValue('Existing message');
+  await expect.poll(() => page.locator('.thumb').evaluate(el => el.getBoundingClientRect().left >
+    el.parentElement!.getBoundingClientRect().left + 15)).toBe(true);
+  await toggle.click();
+  await expect(toggle).not.toBeChecked();
 });
 
 test('reduced motion skips the opening, moving strip and scroll effects', async ({ page }) => {

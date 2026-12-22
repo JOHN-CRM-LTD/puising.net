@@ -56,6 +56,8 @@ function dismissMenus(event: Event) {
 }
 document.addEventListener('click', dismissMenus);
 document.addEventListener('focusin', dismissMenus);
-window.matchMedia('(max-width: 760px)').addEventListener('change', () => {
-  for (const menu of menus) menu.open = false;
-});
+for (const breakpoint of [760, 900]) {
+  window.matchMedia(`(max-width: ${breakpoint}px)`).addEventListener('change', () => {
+    for (const menu of menus) menu.open = false;
+  });
+}

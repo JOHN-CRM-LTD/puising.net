@@ -1,0 +1,14 @@
+---
+import studies from '../assets/studies.webp';
+interface Props { index: number }
+const { index } = Astro.props;
+---
+<span class="paper" aria-hidden="true">
+  <img src={studies.src} alt="" loading="lazy" decoding="async" width={studies.width} height={studies.height}
+    style={{ transform: 'translateX(-' + index % 3 * 100 / 3 + '%)' }} />
+</span>
+
+<style>
+  .paper { display: block; aspect-ratio: 1; overflow: hidden; mix-blend-mode: multiply; }
+  .paper img { width: 300%; height: 100%; max-width: none; }
+</style>

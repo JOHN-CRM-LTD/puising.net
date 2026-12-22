@@ -1,6 +1,7 @@
 ---
 import { isDraft, locales, type Locale } from '../site';
 import Header from '../components/Header.astro';
+import Scrollbar from '../components/Scrollbar.astro';
 import Hero from '../components/Hero.astro';
 import Programmes from '../components/Programmes.astro';
 import About from '../components/About.astro';
@@ -27,6 +28,15 @@ const canonical = new URL(path, Astro.site);
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#285c89" />
+    <script is:inline>
+      // Apply the saved palette before the browser paints this language's page.
+      try {
+        if (localStorage.getItem('puising-theme') === 'dark') {
+          document.documentElement.dataset.theme = 'dark';
+          document.querySelector('meta[name="theme-color"]').content = '#101512';
+        }
+      } catch { /* Storage may be unavailable in private browsing. */ }
+    </script>
     <title>{copy.title}</title>
     <meta name="description" content={copy.description} />
     {isDraft && <meta name="robots" content="noindex, nofollow" />}
@@ -43,6 +53,7 @@ const canonical = new URL(path, Astro.site);
   </head>
   <body id="top">
     <Header locale={locale} />
+    <Scrollbar />
     <main id="main">
       <Hero copy={copy} />
       <Programmes copy={copy} />

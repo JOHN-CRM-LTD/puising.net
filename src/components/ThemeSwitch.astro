@@ -1,0 +1,74 @@
+---
+interface Props { label: string }
+---
+<button class="theme-switch" type="button" role="switch" aria-label={Astro.props.label} aria-checked="false" hidden>
+  <span class="switch-track" aria-hidden="true">
+    <span class="thumb">
+      <svg class="sun" viewBox="0 0 24 24" fill="currentColor">
+        <circle cx="12" cy="12" r="5" />
+        <path d="M12 1.5v2.3m0 16.4v2.3M1.5 12h2.3m16.4 0h2.3M4.6 4.6l1.6 1.6m11.6 11.6 1.6 1.6M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" />
+      </svg>
+      <svg class="moon" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M21.7 14.4A10 10 0 0 1 9.6 2.3a10 10 0 1 0 12.1 12.1Z" />
+      </svg>
+    </span>
+  </span>
+</button>
+<style>
+  .theme-switch {
+    --height: clamp(28px, 1.86vw, 34px);
+    min-height: 44px; border-radius: 24px; flex: none;
+    view-transition-name: theme-switch;
+  }
+  .switch-track {
+    width: calc(var(--height) * 1.9); height: var(--height);
+    display: block; border-radius: 100px; padding: 4px;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 55%, transparent);
+    transition: box-shadow .22s, background-color .22s;
+  }
+  .theme-switch:is(:hover,:focus-visible) .switch-track {
+    box-shadow: inset 0 0 0 1px currentColor;
+    background: color-mix(in srgb, currentColor 9%, transparent);
+  }
+  .thumb {
+    display: grid; place-items: center;
+    width: calc(var(--height) - 8px); aspect-ratio: 1; border-radius: 50%;
+    background: currentColor;
+    transition: transform .5s cubic-bezier(.34,1.43,.42,1);
+  }
+  svg {
+    grid-area: 1 / 1; width: 66%; height: 66%; color: var(--switch-icon);
+    transition: transform .52s var(--ease), opacity .25s;
+  }
+  .moon { width: 73%; height: 73%; opacity: 0; transform: rotate(-110deg) scale(.3); }
+  [aria-checked="true"] .thumb { transform: translateX(calc(var(--height) * .9)); }
+  [aria-checked="true"] .sun { opacity: 0; transform: rotate(130deg) scale(.3); }
+  [aria-checked="true"] .moon { opacity: 1; transform: none; }
+</style>
+<script>
+  const toggle = document.querySelector<HTMLButtonElement>('.theme-switch')!;
+  const root = document.documentElement;
+  const themeColor = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')!;
+  toggle.setAttribute('aria-checked', String(root.dataset.theme === 'dark'));
+  toggle.hidden = false;
+
+  toggle.addEventListener('click', () => {
+    const dark = toggle.getAttribute('aria-checked') !== 'true';
+    const apply = () => {
+      root.dataset.theme = dark ? 'dark' : 'light';
+      toggle.setAttribute('aria-checked', String(dark));
+      themeColor.content = dark ? '#101512' : '#285c89';
+      try {
+        localStorage.setItem('puising-theme', root.dataset.theme);
+      } catch { /* The switch still works on this page without storage. */ }
+    };
+    if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      apply();
+      return;
+    }
+    const rect = toggle.getBoundingClientRect();
+    root.style.setProperty('--switch-x', rect.left + rect.width / 2 + 'px');
+    root.style.setProperty('--switch-y', rect.top + rect.height / 2 + 'px');
+    document.startViewTransition(apply);
+  });
+</script>
