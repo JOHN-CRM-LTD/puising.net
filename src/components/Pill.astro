@@ -1,0 +1,13 @@
+---
+import Arrow from './Arrow.astro';
+interface Props {
+  href: string;
+  direction?: 'down' | 'out';
+  class?: string;
+  course?: number;
+}
+const { href, direction, class: style, course } = Astro.props;
+---
+<a class:list={['pill', style]} href={href} data-enquiry={course} tabindex="0">
+  <slot /><span class="disc"><Arrow direction={direction} /></span>
+</a>

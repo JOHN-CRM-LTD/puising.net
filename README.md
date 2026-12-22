@@ -1,2 +1,40 @@
-# puising.net
-Website for Pui Sing
+# 培升 Puising
+
+The [Puising website](https://puising.net) is a static Astro site for IB and A-Level tuition, secondary school admissions in Hong Kong, and business courses for adults. It includes a demo enquiry editor. It has no database or form submission endpoint.
+
+## Run locally
+
+Use Node.js 24 LTS and npm. Run `npm ci`, then `npm run dev`. Astro prints the local URL.
+
+| Route | Language | Copy |
+| --- | --- | --- |
+| `/` | Traditional Chinese (default) | [zh-Hant.json](src/content/zh-Hant.json) |
+| `/en/` | English | [en.json](src/content/en.json) |
+| `/zh-hans/` | Simplified Chinese | [zh-Hans.json](src/content/zh-Hans.json) |
+
+The routes share the English campaign line in [Hero.astro](src/components/Hero.astro). Keep the three services in the same order across translations. Their order matches the photos in [Programmes.astro](src/components/Programmes.astro), the shortcuts and the enquiry templates.
+
+## Demo and publication
+
+Without `PUBLIC_CONTACT_URL`, the enquiry buttons open an editable draft. Selecting another programme retains edits in memory until the visitor leaves the page. Copying uses the visitor’s clipboard. The site sends no message. Demo pages carry `noindex, nofollow`.
+
+Before publishing, confirm the copy with Puising, especially the subjects, supported year groups, one-to-one format, languages, workshop schedule and master’s support. The five WebP photographs used by the site are generated illustrations of the services. They do not depict actual students or staff.
+
+Set `PUBLIC_CONTACT_URL` to an approved public HTTPS, `mailto:` or `tel:` link at build time. This replaces the demo editor with one outbound contact link. Restart the dev server after changing a local `.env` file. The [publication checks](src/site.ts) validate the link format and check for missing or inconsistent translations. They do not verify the business details.
+
+## Verification
+
+| Command | Purpose |
+| --- | --- |
+| `npm run check` | Check Astro and TypeScript. |
+| `npm run build` | Generate all three routes under `dist/`. |
+| `npm run preview` | Serve the most recent build locally. |
+| `npx playwright install chromium webkit` | Install the two browser engines for tests. |
+| `npm test` | Build and test the demo on port 4620 without a configured contact URL. Includes mobile, keyboard, language, enquiry, motion and axe checks. |
+| `npm run build:release` | Validate publication settings and generate the static release. This command does not deploy. |
+
+## Typography and motion
+
+Headings prefer a locally installed Neue Haas Display and fall back to the bundled Inter variable font at its display optical size. Inter also handles Latin body text. The build subsets two weights of Noto Sans TC and SC from the copy. Add translated text to the JSON files to include new glyphs.
+
+The opening plays once per tab and skips direct section links, reduced motion and data saver mode. Native disclosures remain usable without JavaScript. [Motion](src/scripts/motion.ts) adds scrolling reveals and coordinates the programme photos and disclosures. [Navigation](src/scripts/navigation.ts) preserves the reading section when switching languages.

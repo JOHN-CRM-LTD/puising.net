@@ -1,0 +1,123 @@
+---
+import { contactUrl, type Locale } from '../site';
+import Arrow from './Arrow.astro';
+import Languages from './Languages.astro';
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const t = locale.copy;
+---
+<footer id="enquire" aria-labelledby="contact-name">
+  <div class="shell">
+    <div class="contact">
+      <h2 id="contact-name">{t.contact}</h2>
+      {contactUrl ? <a class="channel" href={contactUrl}>{t.channel}<Arrow /></a> :
+        <details class="planner">
+          <summary class="channel">
+            <span class="closed">{t.enquire}</span><span class="opened">{t.close}</span><Arrow />
+          </summary>
+          <div class="draft">
+            <h3>{t.draft}</h3>
+            <p>{t.demo}</p>
+            <label class="enhanced">{t.choose}
+              <select>
+                {t.courses.map(c => <option value={c.message}>{c.name}</option>)}
+              </select>
+            </label>
+            <label>{t.message}
+              <textarea rows="4" spellcheck="false">{t.courses[0].message}</textarea>
+            </label>
+            <div class="enhanced actions">
+              <button class="pill" type="button">{t.copy}<span class="disc">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                  <rect x="8" y="8" width="12" height="13" rx="2" /><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1" />
+                </svg>
+              </span></button>
+              <span role="status" data-success={t.copied} data-manual={t.manual}></span>
+            </div>
+          </div>
+        </details>}
+    </div>
+    <div class="bottom">
+      <a class="brand" href="#top" lang="en">Puising <span lang="zh-Hant">培升</span></a>
+      <Languages locale={locale} />
+      <a href="#top">{t.top}<Arrow direction="up" /></a>
+    </div>
+  </div>
+</footer>
+<style>
+  footer { background: #e1ecd8; padding-top: calc(var(--section) * .8); }
+  .contact, .bottom, .bottom a, .channel, .actions { display: flex; align-items: center; gap: .6em; }
+  .contact, .bottom { justify-content: space-between; }
+  .contact { align-items: flex-start; padding-bottom: 5vw; }
+  h2 { font-size: clamp(58px,7vw,158px); }
+  .channel {
+    border-bottom: 2px solid; gap: .32em; width: fit-content;
+    font: 610 clamp(23px,2.25vw,52px)/1.25 var(--display); min-height: 44px;
+    letter-spacing: -.04em; margin: 1.1vw 0 0 auto;
+  }
+  .planner { width: min(48%,650px); }
+  .planner:not([open]) .opened, [open] .closed { display: none; }
+  [open] .channel :global(svg) { rotate: -90deg; }
+  .draft { display: grid; gap: 18px; margin-top: 25px; }
+  .draft h3 { font-size: clamp(26px,2.4vw,52px); }
+  label { display: grid; gap: 6px; min-width: 0; font-weight: 600; }
+  textarea, select {
+    width: 100%; min-width: 0; padding: 12px 14px; background: white; border-radius: 10px;
+    border: 1px solid var(--line); font-weight: 400; font-size: 16px;
+  }
+  textarea { resize: vertical; }
+  .actions { gap: 16px; font-size: 15px; }
+  .bottom {
+    padding-block: 1.8vw; border-top: 1px solid var(--line);
+    font-weight: 540; font-size: clamp(14px,1.03vw,20px);
+  }
+  .bottom :global(.languages) { display: flex; gap: 2.25vw; }
+  .bottom :global(.languages a) { display: inline-flex; align-items: center; min-height: 44px; }
+  .bottom :global([aria-current]), .bottom :global(a:hover) { text-decoration: underline; text-underline-offset: 5px; }
+  @media (scripting: none) { .enhanced { display: none; } }
+  @media (max-width: 760px) {
+    .contact { flex-direction: column; padding-bottom: 44px; gap: 24px; }
+    h2:lang(zh) { font-size: 11vw; }
+    .channel { margin: 0; }
+    .planner { width: 100%; }
+    .bottom { flex-wrap: wrap; padding-block: 20px; }
+    .bottom :global(.languages) { order: 1; flex-basis: 100%; gap: 6vw; }
+  }
+</style>
+<script>
+  const planner = document.querySelector<HTMLDetailsElement>('.planner');
+  if (planner) {
+    const select = planner.querySelector('select')!;
+    const message = planner.querySelector('textarea')!;
+    const status = planner.querySelector<HTMLElement>('[role="status"]')!;
+    // Keep edits for each course in memory only while this page is open.
+    const drafts = Array.from(select.options, option => option.value);
+    function choose(index: number) {
+      select.selectedIndex = index;
+      message.value = drafts[index];
+      status.textContent = '';
+    }
+    message.addEventListener('input', () => {
+      drafts[select.selectedIndex] = message.value;
+      status.textContent = '';
+    });
+    select.addEventListener('change', () => choose(select.selectedIndex));
+    planner.querySelector('button')!.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(message.value);
+        status.textContent = status.dataset.success!;
+      } catch {
+        message.focus();
+        message.select();
+        status.textContent = status.dataset.manual!;
+      }
+    });
+    if (location.hash === '#enquire') planner.open = true;
+    for (const link of document.querySelectorAll<HTMLAnchorElement>('a[href="#enquire"]')) {
+      link.addEventListener('click', () => {
+        planner.open = true;
+        if (link.dataset.enquiry) choose(Number(link.dataset.enquiry));
+      });
+    }
+  }
+</script>

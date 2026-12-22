@@ -1,0 +1,79 @@
+---
+import Pill from './Pill.astro';
+import type { Copy } from '../site';
+import tuition from '../assets/tutorial.webp';
+import admissions from '../assets/admissions.webp';
+import adult from '../assets/adult.webp';
+interface Props { copy: Copy }
+const { copy } = Astro.props;
+const photos = [tuition, admissions, adult];
+---
+<section class="shell programmes" id="programmes" aria-labelledby="programme-heading">
+  <div class="label index-rule"><span>( 01 )</span><span>{copy.programmes}</span><span>{copy.city}</span></div>
+  <h2 id="programme-heading">{copy.programmeTitle}{copy.short === 'EN' ? ' ' : ''}<span>{copy.programmeEnd}</span></h2>
+  <div class="explorer">
+    <div class="gallery" aria-hidden="true">
+      {photos.map((pic,i) => <img class:list={{active: i === 0}} src={pic.src} width={pic.width} height={pic.height} alt="" loading="lazy" />)}
+    </div>
+    <div class="courses">
+      {copy.courses.map((course, i) => (
+        <details class="course" open={i === 0}>
+          <summary>
+            <span class="number">0{i+1}</span>
+            <span class="display">{course.name}</span>
+            <span class="sign" aria-hidden="true"></span>
+          </summary>
+          <div class="course-body">
+            <div class="course-info">
+              <p>{course.summary}</p>
+              <Pill href="#enquire" course={i}>{copy.enquire}</Pill>
+            </div>
+          </div>
+        </details>
+      ))}
+    </div>
+  </div>
+</section>
+<style>
+  .programmes { padding-block: var(--section); }
+  h2 { margin-block: .65em .9em; }
+  h2 span { font-weight: 340; }
+  .explorer { display: grid; grid-template-columns: 49% 47%; align-items: start; justify-content: space-between; }
+  .gallery {
+    position: relative; overflow: hidden; border-radius: clamp(14px,1.65vw,34px);
+    aspect-ratio: 1.4; background: #e7ede0;
+  }
+  .gallery img {
+    position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+    opacity: 0; transform: scale(1.055);
+    transition: opacity .45s ease, transform .85s var(--ease);
+  }
+  .gallery .active { opacity: 1; transform: none; }
+  .courses { --indent: clamp(38px,3.8vw,92px); border-bottom: 1px solid var(--line); }
+  .course { border-top: 1px solid var(--line); }
+  summary {
+    display: grid; grid-template-columns: var(--indent) 1fr auto;
+    align-items: center; padding-block: 1.62vw; min-height: 72px;
+  }
+  summary .display {
+    font-size: clamp(22px,2.25vw,52px); line-height: 1.08; padding-right: .5em;
+    transition: translate .3s var(--ease);
+  }
+  summary:hover .display { translate: 5px; }
+  .course-info { padding: 0 .5vw clamp(22px,2vw,46px) var(--indent); }
+  .course-info p { max-width: 48ch; margin-bottom: 1.35em; color: var(--secondary); }
+  @media (max-width: 1000px) {
+    .explorer { grid-template-columns: 42% 53%; }
+    .gallery { aspect-ratio: .94; }
+    .gallery img:first-child { object-position: 32%; }
+  }
+  @media (max-width: 760px) {
+    .explorer { grid-template-columns: 100%; gap: 26px; }
+    h2 { margin: .75em 0; }
+    .gallery { aspect-ratio: 1.5; }
+    .courses { --indent: 30px; }
+    summary { padding-block: 20px; }
+    summary .display { font-size: clamp(22px,5.65vw,30px); }
+    .course-info { padding-right: 0; }
+  }
+</style>

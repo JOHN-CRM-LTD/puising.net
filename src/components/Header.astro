@@ -1,0 +1,116 @@
+---
+import type { Locale } from '../site';
+import Languages from './Languages.astro';
+import Pill from './Pill.astro';
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const t = locale.copy;
+const sections = ['programmes', 'about', 'approach', 'faq'] as const;
+---
+<a class="skip-link" href="#main" tabindex="0">{t.skip}</a>
+<header class="masthead">
+  <div class="shell masthead-inner">
+    <a class="brand" href="#top" lang="en" tabindex="0">Puising <span lang="zh-Hant">培升</span></a>
+    <nav class="desktop-nav" aria-label={t.menu}>
+      {sections.map((id,i) => <a href={'#'+id} tabindex="0"><small>0{i+1}</small>{t[id]}</a>)}
+    </nav>
+    <details class="language-picker" data-menu>
+      <summary aria-label={t.short + ' · ' + t.language + ' · ' + locale.label}>
+        {t.short}<svg width="13" height="8" viewBox="0 0 16 10" aria-hidden="true"><path d="m1 1 7 7 7-7" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+      </summary>
+      <Languages locale={locale} />
+    </details>
+    <Pill class="enquire" href="#enquire">{t.enquire}</Pill>
+    <details class="mobile-menu" data-menu>
+      <summary aria-label={t.menu}><span></span><span></span></summary>
+      <div class="drawer">
+        <nav aria-label={t.menu}>
+          {sections.map((id,i) => <a href={'#'+id} tabindex="0"><small>0{i+1}</small>{t[id]}</a>)}
+        </nav>
+        <Languages locale={locale} />
+      </div>
+    </details>
+  </div>
+</header>
+<style>
+  .skip-link {
+    position: fixed; top: 12px; left: 15px; z-index: 10;
+    padding: 10px 16px; background: white; translate: 0 -200%;
+  }
+  .skip-link:focus { translate: none; }
+  .masthead {
+    position: fixed; inset: 0 0 auto; z-index: 5;
+    color: white;
+    transition: background-color .34s, color .34s, box-shadow .34s;
+  }
+  .masthead.scrolled, .masthead:has(.mobile-menu[open]) {
+    background: #ffffffed; color: var(--ink);
+    backdrop-filter: blur(18px); box-shadow: 0 1px #0b0f0d14;
+  }
+  .masthead-inner, .desktop-nav, nav a, summary {
+    display: flex; align-items: center;
+  }
+  .masthead-inner {
+    gap: 2.2vw; height: var(--header);
+    font-size: clamp(14px,1vw,19px); font-weight: 550;
+  }
+  .desktop-nav { gap: clamp(6px,1.4vw,36px); margin-left: 1vw; }
+  .desktop-nav a {
+    gap: .5em; border-radius: 24px; min-height: 44px;
+    padding-inline: .72em; transition: background .25s;
+  }
+  small { font-size: .85em; font-weight: 600; opacity: .92; }
+  .desktop-nav a:is(:hover,[aria-current]) { background: #ffffff24; }
+  .scrolled .desktop-nav a:is(:hover,[aria-current]) { background: #0b0f0d0c; }
+  summary { min-height: 44px; }
+  .language-picker { margin-left: auto; position: relative; }
+  .language-picker summary { gap: .45em; font-weight: 650; }
+  .language-picker svg { transition: transform .25s; }
+  .language-picker[open] svg { transform: rotate(180deg); }
+  .language-picker :global(.languages) {
+    position: absolute; top: calc(100% + 8px); right: 0; display: grid;
+    min-width: 148px; color: var(--ink); padding: 8px;
+    background: white; box-shadow: 0 8px 30px #001d561a;
+    border: 1px solid #10141114; border-radius: 16px;
+  }
+  .language-picker :global(.languages a) {
+    display: flex; align-items: center; min-height: 44px; padding-inline: 1em; border-radius: 10px;
+  }
+  .language-picker :global(.languages a:hover) { background: #eef3e5; }
+  .masthead :global(.languages [aria-current]) { text-decoration: underline; text-underline-offset: .35em; }
+  .mobile-menu { display: none; }
+  [open] .drawer, [open].language-picker :global(.languages) { animation: enter .32s var(--ease); }
+  @keyframes enter { from { opacity: 0; transform: translateY(-10px); } }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(body:has(.entering)) .masthead { animation: enter .45s 1.3s both; }
+  }
+  @media (scripting: none) { .masthead { position: absolute; } }
+  @media (max-width: 980px) {
+    .masthead-inner { gap: 1.3vw; font-size: 13px; }
+    .desktop-nav { margin-left: 0; gap: 0; }
+    .desktop-nav a { padding-inline: .5em; }
+  }
+  @media (max-width: 760px) {
+    .desktop-nav,.language-picker { display: none; }
+    .masthead-inner { gap: 2.4vw; }
+    .masthead :global(.enquire) { margin-left: auto; font-size: 13px; padding-left: 14px; }
+    .mobile-menu { display: block; margin-right: -10px; }
+    .mobile-menu summary { flex-direction: column; justify-content: center; width: 44px; gap: 6px; }
+    .mobile-menu summary span { width: 22px; height: 2px; background: currentColor; transition: transform .25s; }
+    .mobile-menu[open] span:first-child { transform: translateY(4px) rotate(45deg); }
+    .mobile-menu[open] span:last-child { transform: translateY(-4px) rotate(-45deg); }
+    .drawer {
+      position: absolute; inset: var(--header) 0 auto; padding: 0 var(--gutter) 20px;
+      background: white; max-height: calc(100dvh - var(--header)); overflow: auto;
+      box-shadow: 0 15px 22px #09285d12;
+    }
+    .drawer nav a {
+      gap: 20px; min-height: 66px; border-bottom: 1px solid var(--line);
+      font: 610 clamp(24px, 6vw, 34px)/1.2 var(--display); letter-spacing: -.04em;
+    }
+    .drawer small { font-size: 14px; }
+    .drawer :global(.languages) { display: flex; gap: 7vw; margin-top: 16px; font-size: 15px; }
+    .drawer :global(.languages a) { display: flex; align-items: center; min-height: 44px; }
+  }
+</style>

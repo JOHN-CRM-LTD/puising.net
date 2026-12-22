@@ -1,0 +1,88 @@
+{
+  "title": "Puising 培升 | Hong Kong tuition, school admissions and business courses",
+  "description": "IB and A-Level tuition, help moving from mainland China to a Hong Kong secondary school, and business courses for adults and master’s students.",
+  "skip": "Skip to content",
+  "menu": "Menu",
+  "language": "Language",
+  "short": "EN",
+  "programmes": "Programmes",
+  "about": "About",
+  "approach": "Approach",
+  "faq": "FAQ",
+  "enquire": "Enquire now",
+  "explore": "Explore programmes",
+  "category": "Education centre",
+  "city": "Hong Kong",
+  "introduction": "Personalised tuition, school admissions and business courses in Hong Kong.",
+  "programmeTitle": "What do you want to",
+  "programmeEnd": "learn?",
+  "courses": [
+    {
+      "tag": "IB & A-Level",
+      "highlight": "1:1",
+      "caption": "Personal tuition",
+      "name": "IB & A-Level tuition",
+      "summary": "Bring a marked paper to your first lesson. Your tutor will work through the questions that cost you marks, then build a revision plan around your subjects and exam dates.",
+      "message": "I’d like to arrange IB or A-Level tuition. Could we discuss my subjects, exam dates and a first lesson?"
+    },
+    {
+      "tag": "HK School Admissions",
+      "highlight": "S1–S6",
+      "caption": "HK admissions",
+      "name": "Hong Kong school admissions",
+      "summary": "Moving from mainland China? We help families compare Hong Kong secondary schools, plan applications and practise interviews. Bridging lessons give students a head start in English and Cantonese.",
+      "message": "We’re moving from mainland China to Hong Kong. Could you help us choose secondary schools and plan the transfer?"
+    },
+    {
+      "tag": "Business & Master’s",
+      "highlight": "MBA",
+      "caption": "Business studies",
+      "name": "Business & master’s courses",
+      "summary": "Explore finance, strategy and management in evening workshops for adults. Work through a business case with peers or get individual support for your MBA or master’s coursework.",
+      "message": "I’m interested in business courses or support with a master’s programme. Which options fit a working schedule?"
+    }
+  ],
+  "meet": "Meet Puising.",
+  "overview": "We’re a team of tutors and school advisers in Hong Kong. Tell us what’s ahead, whether it’s a first interview in Cantonese or a final paper in economics. We’ll practise it with you.",
+  "teaching": "How we",
+  "teachingEnd": "teach.",
+  "features": [
+    {
+      "title": "Start with a question.",
+      "detail": "Bring in the problem you’re stuck on. We’ll find the first step together."
+    },
+    {
+      "title": "Try it for yourself.",
+      "detail": "Apply the idea to a new exam question, mock interview or business case."
+    },
+    {
+      "title": "Make feedback useful.",
+      "detail": "Leave each session knowing what to practise before the next one."
+    }
+  ],
+  "questions": [
+    {
+      "title": "Which IB and A-Level subjects can I study?",
+      "detail": "We cover maths, physics, chemistry, biology and economics. Let us know your IB level or A-Level exam board so we can match you with a tutor."
+    },
+    {
+      "title": "Can we start before moving to Hong Kong?",
+      "detail": "Yes. Families can meet an adviser online from mainland China. Bring a recent school report and your preferred start date so we can discuss year groups, teaching languages and interview preparation."
+    },
+    {
+      "title": "Can I study alongside a full-time job?",
+      "detail": "Yes. We offer evening workshops and flexible one-to-one sessions. Our tutors can support your master’s studies, while your university awards the degree."
+    }
+  ],
+  "contact": "Let’s talk.",
+  "channel": "Contact Puising",
+  "draft": "Prepare an enquiry",
+  "choose": "Programme",
+  "message": "Your message",
+  "copy": "Copy message",
+  "copied": "Message copied",
+  "manual": "Select the text and copy it with your device.",
+  "demo": "Demo only. Edit and copy your message here. Nothing is sent or saved.",
+  "close": "Close",
+  "top": "Back to top"
+}

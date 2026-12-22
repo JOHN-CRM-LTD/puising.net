@@ -1,0 +1,101 @@
+---
+import meet from '../assets/meet.webp';
+import Star from './Star.astro';
+import type { Copy } from '../site';
+interface Props { copy: Copy }
+const { copy } = Astro.props;
+---
+<section class="about" id="about" aria-labelledby="about-heading">
+  <img loading="lazy" src={meet.src} alt="" width={meet.width} height={meet.height} />
+  <div class="story">
+    <div class="label">( 02 ) &emsp; {copy.about}</div>
+    <h2 id="about-heading">{copy.meet}</h2>
+    <p>{copy.overview}</p>
+  </div>
+</section>
+<section class="approach" id="approach" aria-labelledby="teaching-heading">
+  <div class="shell">
+    <div class="label index-rule"><span>( 03 )</span><span>{copy.approach}</span></div>
+    <div class="principles">
+      <h2 id="teaching-heading">{copy.teaching}<br/>{copy.teachingEnd}</h2>
+      <ol>
+        {copy.features.map((feature,i) => (
+          <li>
+            <span class="number">0{i+1}</span><Star />
+            <div><h3>{feature.title}</h3><p>{feature.detail}</p></div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </div>
+</section>
+<section class="shell faq" id="faq" aria-labelledby="faq-heading">
+  <div class="label index-rule"><span>( 04 )</span><span>{copy.faq}</span></div>
+  <div class="answers">
+    <h2 id="faq-heading" lang="en">FAQ.</h2>
+    <div>
+      {copy.questions.map((item, i) => (
+        <details class="question">
+          <summary><span class="number">0{i+1}</span>{item.title}<span class="sign" aria-hidden="true"></span></summary>
+          <div class="course-body"><p>{item.detail}</p></div>
+        </details>
+      ))}
+    </div>
+  </div>
+</section>
+<style>
+  .about {
+    position: relative; isolation: isolate; overflow: clip; padding: var(--section) var(--gutter);
+    color: white; background: #073185; min-height: 39vw; display: grid; align-items: center;
+  }
+  .about img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: left 33%; z-index: -1; }
+  .story { margin-left: auto; width: 43%; }
+  .story h2 { margin-block: .48em .3em; }
+  .story p { max-width: 36em; font-size: clamp(17px,1.4vw,30px); line-height: 1.48; font-weight: 490; }
+  .approach { background: var(--pine); color: #f5f4e9; --line: #f5f4e952; padding-block: var(--section); }
+  .principles, .answers {
+    display: grid; grid-template-columns: 47% auto; margin-top: clamp(35px,3.3vw,86px);
+  }
+  .principles h2, .answers h2 { font-size: clamp(76px,9.1vw,210px); line-height: .91; }
+  .principles h2:lang(zh) { font-size: 8vw; line-height: 1.08; }
+  ol { list-style: none; padding: 0; }
+  li { display: grid; grid-template-columns: 8% 8% 1fr; padding-block: 1.9vw; }
+  li:first-child { padding-top: 0; }
+  li + li { border-top: 1px solid var(--line); }
+  li .number { color: #d4dbcf; margin-top: .25em; }
+  li :global(.star) { font-size: clamp(19px,2vw,46px); color: var(--lime); }
+  h3 { font-size: clamp(23px,2.15vw,52px); margin-bottom: .27em; }
+  li p { color: #e0e6da; max-width: 46ch; }
+  .faq { padding-block: var(--section); }
+  .answers { grid-template-columns: 38% 62%; }
+  .question { --indent: clamp(40px,4.5vw,102px); border-bottom: 1px solid var(--line); }
+  summary {
+    display: grid; grid-template-columns: var(--indent) 1fr auto; align-items: center;
+    font: 620 clamp(22px,1.9vw,44px)/1.2 var(--display);
+    letter-spacing: -.035em; padding-block: clamp(20px,1.6vw,42px);
+  }
+  summary:lang(zh) { line-height: 1.45; }
+  .sign { margin-left: 1em; }
+  .question p { color: var(--secondary); padding: 0 6% 1.65em var(--indent); }
+  @media (min-width: 761px) and (max-width: 1060px) {
+    .about { padding-block: 5vw; }
+    .about img { object-position: 65% center; }
+  }
+  @media (max-width: 760px) {
+    .about { padding: 0; background: #06348d; }
+    .story { margin: 0; width: 100%; padding: 48px var(--gutter) 0; }
+    .about img {
+      position: static; order: 1; height: 72vw; margin-top: 16px;
+      mask-image: linear-gradient(transparent,black 16%);
+    }
+    .principles, .answers { grid-template-columns: 1fr; gap: 36px; }
+    .principles h2, .answers h2, .principles h2:lang(zh) { font-size: clamp(56px,14vw,94px); }
+    .principles h2 br { display: none; }
+    .principles h2:lang(en) br { display: block; }
+    li { grid-template-columns: 32px 32px 1fr; padding: 22px 0; }
+    li:last-child { padding-bottom: 0; }
+    .question { --indent: 31px; }
+    summary { font-size: 20px; }
+    .sign { margin-left: .65em; }
+  }
+</style>
