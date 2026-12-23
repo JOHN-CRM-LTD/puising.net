@@ -46,17 +46,21 @@ for (const menu of menus) {
   });
 }
 
-function dismissMenus(event: Event) {
+function handleNavigation(event: Event) {
   if (!(event.target instanceof Element)) return;
   const link = event.target.closest('a');
   if (link?.hreflang) updateLanguages();
+  // Load translated pages at their section immediately. Animate only in-page links.
+  if (event.type === 'click' && link) {
+    document.documentElement.classList.toggle('smooth-scroll', link.matches('[href^="#"]'));
+  }
   for (const menu of menus) {
     if (!menu.contains(event.target) || (event.type === 'click' && link)) menu.open = false;
   }
 }
-document.addEventListener('click', dismissMenus);
-document.addEventListener('focusin', dismissMenus);
-for (const breakpoint of [760, 900]) {
+document.addEventListener('click', handleNavigation);
+document.addEventListener('focusin', handleNavigation);
+for (const breakpoint of [760, 960]) {
   window.matchMedia(`(max-width: ${breakpoint}px)`).addEventListener('change', () => {
     for (const menu of menus) menu.open = false;
   });

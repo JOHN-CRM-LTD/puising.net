@@ -23,7 +23,7 @@ export function publication(destination?: string) {
     throw new Error('PUBLIC_CONTACT_URL must be an HTTPS, email or phone link.');
   }
   const incomplete = locales.filter(({ copy }) =>
-    copy.courses.length !== 3 || hasDraftText(copy) ||
+    copy.courses.length !== 5 || hasDraftText(copy) ||
     copy.questions.length !== traditional.questions.length ||
     copy.features.length !== traditional.features.length
   ).map(locale => locale.lang);

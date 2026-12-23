@@ -4,9 +4,11 @@ import type { Copy } from '../site';
 import tuition from '../assets/tutorial.webp';
 import admissions from '../assets/admissions.webp';
 import adult from '../assets/adult.webp';
+import hkUniversities from '../assets/hk-universities.webp';
+import studyAbroad from '../assets/study-abroad.webp';
 interface Props { copy: Copy }
 const { copy } = Astro.props;
-const photos = [tuition, admissions, adult];
+const photos = [tuition, admissions, adult, hkUniversities, studyAbroad];
 ---
 <section class="shell programmes" id="programmes" aria-labelledby="programme-heading">
   <div class="label index-rule"><span>( 01 )</span><span>{copy.programmes}</span><span>{copy.city}</span></div>
@@ -37,7 +39,7 @@ const photos = [tuition, admissions, adult];
 <style>
   .programmes { padding-block: var(--section); }
   h2 { margin-block: .65em .9em; }
-  h2 span { font-weight: 340; }
+  h2:lang(en) span { font-weight: 340; }
   .explorer { display: grid; grid-template-columns: 49% 47%; align-items: start; justify-content: space-between; }
   .gallery {
     position: relative; overflow: hidden; border-radius: clamp(14px,1.65vw,34px);
@@ -71,7 +73,7 @@ const photos = [tuition, admissions, adult];
     .gallery { aspect-ratio: 1.5; }
     .courses { --indent: 30px; }
     summary { padding-block: 20px; }
-    summary .display { font-size: clamp(22px,5.65vw,30px); }
+    summary .display { font-size: clamp(19px,5.25vw,30px); }
     .course-info { padding-right: 0; }
   }
 </style>

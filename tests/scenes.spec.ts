@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './site';
 
 for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
   test(`About fills the screen and shares a reversible colour change with Teaching at ${viewport.width}px`, async ({ page }) => {

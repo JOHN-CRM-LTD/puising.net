@@ -42,6 +42,32 @@
   font-weight: 700;
   font-display: swap;
 }
+@font-face {
+  font-family: 'Noto Serif TC';
+  src: url('/fonts/serif-tc-600.woff2') format('woff2');
+  font-weight: 600;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Noto Serif TC';
+  src: url('/fonts/serif-tc-question.woff2') format('woff2');
+  unicode-range: U+FF1F;
+  font-weight: 600;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Noto Serif TC';
+  src: url('/fonts/serif-tc-comma.woff2') format('woff2');
+  unicode-range: U+FF0C;
+  font-weight: 600;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Noto Serif SC';
+  src: url('/fonts/serif-sc-600.woff2') format('woff2');
+  font-weight: 600;
+  font-display: swap;
+}
 :root {
   color-scheme: light;
   --black: #0b0f0d;
@@ -68,7 +94,6 @@
   --display: 'Neue Haas Display', Inter, var(--cjk), sans-serif;
   color: var(--ink);
   background: var(--paper);
-  scroll-behavior: smooth;
   scroll-padding-top: var(--header);
   -webkit-text-size-adjust: 100%;
 }
@@ -89,6 +114,7 @@
   --line: #edf5e934;
 }
 @media (prefers-reduced-motion: no-preference) {
+  :root.smooth-scroll { scroll-behavior: smooth; }
   ::view-transition-old(root), ::view-transition-new(root) {
     animation: none;
     mix-blend-mode: normal;
@@ -102,7 +128,11 @@
     to { clip-path: circle(145% at var(--switch-x) var(--switch-y)); }
   }
 }
-:root:lang(zh-Hans) { --cjk: 'Noto Sans SC', 'PingFang SC'; }
+:root:lang(zh-Hant) { --serif: 'Noto Serif TC', 'Songti TC', 'PMingLiU', serif; }
+:root:lang(zh-Hans) {
+  --cjk: 'Noto Sans SC', 'PingFang SC';
+  --serif: 'Noto Serif SC', 'Songti SC', 'SimSun', serif;
+}
 *, *::before, *::after { box-sizing: border-box; }
 body {
   margin: 0;
@@ -127,7 +157,10 @@ h1, h2, h3, .display {
   margin-inline-start: -.035em;
   text-wrap: balance;
 }
-:is(h2,h3,.display):lang(zh) { letter-spacing: -.035em; line-height: 1.17; }
+:is(h1,h2,h3,.display):lang(zh) {
+  font-family: 'Neue Haas Display', Inter, var(--serif);
+  font-weight: 600; letter-spacing: .01em; line-height: 1.2;
+}
 a { text-decoration: none; color: inherit; }
 button, select, textarea { font: inherit; color: inherit; }
 button { border: none; background: none; padding: 0; cursor: pointer; }
@@ -146,6 +179,7 @@ summary::-webkit-details-marker { display: none; }
   letter-spacing: -.055em;
 }
 .brand span { font: 700 .93em/1 'Noto Sans TC', sans-serif; letter-spacing: -.05em; }
+.dropdown-menu:not([hidden]) { display: grid; gap: 4px; }
 .languages a:lang(zh-Hant) { font-family: 'Noto Sans TC', sans-serif; }
 .languages a:lang(zh-Hans) { font-family: 'Noto Sans SC', sans-serif; }
 .languages a { transition: background-color .2s, color .2s; }
@@ -218,6 +252,5 @@ summary::-webkit-details-marker { display: none; }
   .brand { font-size: clamp(18px,5.4vw,24px); }
 }
 @media (prefers-reduced-motion: reduce) {
-  :root { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }

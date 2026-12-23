@@ -8,6 +8,8 @@ import tutorial from '../assets/tutorial.webp';
 
 interface Props { copy: Copy }
 const { copy } = Astro.props;
+const separator = copy.short === 'EN' ? ' ' : '';
+const featured = copy.courses.flatMap((course, index) => 'tag' in course ? [{ ...course, index }] : []);
 ---
 <section class="hero" aria-labelledby="name">
   <div class="sky">
@@ -15,16 +17,16 @@ const { copy } = Astro.props;
   </div>
   <div class="shell hero-copy">
     <nav class="subjects" aria-label={copy.programmes}>
-      {copy.courses.map((c,i) => <a href="#programmes" data-course={i} tabindex="0">{c.tag}</a>)}
+      {featured.map(c => <a href="#programmes" data-course={c.index} tabindex="0">{c.tag}</a>)}
     </nav>
     <div class="lead">
-      <h1 id="name" lang="en">
-        <span>Go further,</span>{' '}<span>one lesson</span>{' '}<span>at a time.</span>
+      <h1 id="name" aria-label={copy.heroTitle.join(separator)}>
+        {copy.heroTitle.map((line, i) => <span>{i ? separator : ''}{line}</span>)}
       </h1>
       <Pill class="light explore" direction="down" href="#programmes">{copy.explore}</Pill>
     </div>
     <ul class="highlights">
-      {copy.courses.map(c => <li><strong class="display" lang="en">{c.highlight}</strong>{c.caption}</li>)}
+      {featured.map(c => <li><strong class="display" lang="en">{c.highlight}</strong>{c.caption}</li>)}
     </ul>
   </div>
   <div class="opening" aria-hidden="true">
@@ -36,7 +38,7 @@ const { copy } = Astro.props;
 </section>
 <div class="ticker" aria-hidden="true">
   <div class="track">
-    {[0,1].map(() => <div>{copy.courses.map(c => <><span>{c.name}</span><Star /></>)}</div>)}
+    {[0,1].map(() => <div>{featured.map(c => <><span>{c.name}</span><Star /></>)}</div>)}
   </div>
 </div>
 <script is:inline>
@@ -101,6 +103,10 @@ const { copy } = Astro.props;
     margin-bottom: clamp(26px,3.6svh,44px);
     font-size: clamp(64px,min(5.91vw,9.6svh),145px); line-height: .935;
     letter-spacing: -.04em; word-spacing: .025em; font-weight: 650;
+  }
+  h1:lang(zh) {
+    font-size: clamp(52px,min(5.7vw,9svh),138px);
+    line-height: 1.2; letter-spacing: .025em;
   }
   h1 span { display: block; }
   .lead :global(.pill) { font-size: clamp(15px,1.09vw,21px); padding: .42em .42em .42em 1.32em; }
@@ -169,6 +175,7 @@ const { copy } = Astro.props;
     .sky::after { display: none; }
     .lead { padding-top: clamp(15px,2svh,36px); }
     h1 { font-size: clamp(50px,min(15.7vw,8.2svh),78px); line-height: .94; }
+    h1:lang(zh) { font-size: clamp(42px,min(15vw,7.2svh),76px); }
     .lead :global(.pill) { font-size: 14px; padding: 5px 5px 5px 17px; }
     .subjects a { padding: .6em .8em; }
     .highlights { width: min(100%,440px); padding-top: 12px; grid-template-columns: 32% 36% 32%; }

@@ -1,7 +1,6 @@
 ---
 import { contactUrl, type Locale } from '../site';
 import Arrow from './Arrow.astro';
-import Languages from './Languages.astro';
 interface Props { locale: Locale }
 const { locale } = Astro.props;
 const t = locale.copy;
@@ -28,7 +27,7 @@ const t = locale.copy;
                     <path d="m4 7 6 6 6-6" />
                   </svg>
                 </button>
-                <ul id="programme-options" role="listbox" aria-labelledby="programme-label" hidden>
+                <ul id="programme-options" class="dropdown-menu" role="listbox" aria-labelledby="programme-label" hidden>
                   {t.courses.map((course, i) => (
                     <li id={'programme-option-' + i} role="option" aria-selected={i === 0 ? 'true' : 'false'} data-message={course.message}>
                       <span>{course.name}</span>
@@ -56,7 +55,6 @@ const t = locale.copy;
     </div>
     <div class="bottom">
       <a class="brand" href="#top" lang="en">Puising <span lang="zh-Hant">培升</span></a>
-      <Languages locale={locale} />
       <a href="#top">{t.top}<Arrow direction="up" /></a>
     </div>
   </div>
@@ -123,12 +121,10 @@ const t = locale.copy;
   .actions { gap: 16px; font-size: 15px; }
   .bottom {
     padding-block: 1.8vw;
+    /* Keep the back-to-top link clear of the fixed WebChat button. */
+    padding-inline-end: max(0px, 100px - var(--gutter));
     font-weight: 540; font-size: clamp(14px,1.03vw,20px);
   }
-  .bottom :global(.languages) { display: flex; gap: 1vw; }
-  .bottom :global(.languages a) { display: inline-flex; align-items: center; min-height: 44px; padding-inline: 14px; border-radius: 24px; }
-  .bottom :global(.languages a:hover) { background: var(--hover); }
-  .bottom :global(.languages a[aria-current]) { background: var(--field); }
   @media (scripting: none) { .enhanced { display: none; } }
   @media (max-width: 760px) {
     .contact { flex-direction: column; padding-bottom: 44px; gap: 24px; }
@@ -136,8 +132,6 @@ const t = locale.copy;
     .channel { margin: 0; }
     .planner { width: 100%; }
     .bottom { flex-wrap: wrap; padding-block: 20px; }
-    .bottom :global(.languages) { order: 1; flex-basis: 100%; gap: 1vw; }
-    .bottom :global(.languages a) { padding-inline: 10px; }
     .picker-toggle, textarea { padding: 14px 16px; border-radius: 15px; }
   }
 </style>

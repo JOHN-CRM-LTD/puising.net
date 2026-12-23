@@ -7,7 +7,7 @@ import ThemeSwitch from './ThemeSwitch.astro';
 interface Props { locale: Locale }
 const { locale } = Astro.props;
 const t = locale.copy;
-const sections = ['programmes', 'about', 'approach', 'faq'] as const;
+const sections = ['programmes', 'about', 'approach', 'stories', 'faq'] as const;
 ---
 <a class="skip-link" href="#main" tabindex="0">{t.skip}</a>
 <header class="masthead">
@@ -21,7 +21,7 @@ const sections = ['programmes', 'about', 'approach', 'faq'] as const;
       <summary aria-label={t.short + ' · ' + t.language + ' · ' + locale.label}>
         {t.short}<svg width="13" height="8" viewBox="0 0 16 10" aria-hidden="true"><path d="m1 1 7 7 7-7" fill="none" stroke="currentColor" stroke-width="2"/></svg>
       </summary>
-      <Languages locale={locale} />
+      <Languages locale={locale} class="dropdown-menu" />
     </details>
     <Pill class="enquire" href="#enquire">{t.enquire}</Pill>
     <details class="mobile-menu" data-menu>
@@ -73,7 +73,7 @@ const sections = ['programmes', 'about', 'approach', 'faq'] as const;
   .language-picker svg { transition: transform .25s; }
   .language-picker[open] svg { transform: rotate(180deg); }
   .language-picker :global(.languages) {
-    position: absolute; top: calc(100% + 8px); right: 0; display: grid;
+    position: absolute; top: calc(100% + 8px); right: 0;
     min-width: 148px; color: var(--ink); padding: 8px;
     background: var(--panel); box-shadow: 0 12px 34px #041a1426;
     border-radius: 18px;
@@ -90,12 +90,12 @@ const sections = ['programmes', 'about', 'approach', 'faq'] as const;
     :global(body:has(.entering)) .masthead { animation: enter .45s 1.3s both; }
   }
   @media (scripting: none) { .masthead { position: absolute; } }
-  @media (max-width: 1050px) {
+  @media (max-width: 1180px) {
     .masthead-inner { gap: 1.3vw; font-size: 13px; }
     .desktop-nav { margin-left: 0; gap: 0; }
     .desktop-nav a { padding-inline: .5em; }
   }
-  @media (max-width: 900px) {
+  @media (max-width: 960px) {
     .desktop-nav { display: none; }
     .masthead-inner { gap: clamp(6px, 2.4vw, 16px); }
     .brand { margin-right: auto; }

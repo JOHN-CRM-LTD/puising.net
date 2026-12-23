@@ -9,8 +9,10 @@
   "programmes": "Programmes",
   "about": "About",
   "approach": "Approach",
+  "stories": "Success Stories",
   "faq": "FAQ",
   "enquire": "Enquire now",
+  "heroTitle": ["Go further,", "one lesson", "at a time."],
   "explore": "Explore programmes",
   "city": "Hong Kong",
   "programmeTitle": "What do you want to",
@@ -39,6 +41,16 @@
       "name": "Business & master’s courses",
       "summary": "Explore finance, strategy and management in evening workshops for adults. Work through a business case with peers or get individual support for your MBA or master’s coursework.",
       "message": "I’m interested in business courses or support with a master’s programme. Which options fit a working schedule?"
+    },
+    {
+      "name": "Hong Kong university admissions",
+      "summary": "Applying to HKU, CUHK or HKUST? We’ll compare your predicted grades with course requirements, check whether to apply through JUPAS or directly and practise interview questions with you.",
+      "message": "I’m considering HKU, CUHK and HKUST. Could you help me shortlist courses and check whether to apply through JUPAS or directly?"
+    },
+    {
+      "name": "Overseas university admissions",
+      "summary": "Thinking of studying in the UK, the US, Australia or Singapore? We’ll help you shortlist courses, plan around application deadlines and turn your experiences into a personal statement in your own voice.",
+      "message": "I’d like to study overseas. Could you help me compare universities, plan my applications and review my personal statement?"
     }
   ],
   "meet": "Meet Puising.",
@@ -59,6 +71,50 @@
       "detail": "Leave each session knowing what to practise before the next one."
     }
   ],
+  "success": {
+    "title": "Every student",
+    "lead": "takes",
+    "emphasis": "a different path.",
+    "intro": "Follow four students from a question in class to a place at HKU, CUHK, HKUST or UCL. These stories are fictional and the portraits are AI-generated.",
+    "read": "Read full story",
+    "example": "Sample story",
+    "chan": {
+      "school": "Shenzhen Middle School",
+      "title": "Chan · HKU",
+      "subject": "Business Administration (International Business & Global Management)",
+      "paragraphs": [
+        "Chan was ordering tote bags for her school’s charity fair. Two suppliers, one in Shenzhen and one in Hong Kong, had quoted very different prices for the same bag. Which was cheaper once she factored in shipping and the exchange rate?",
+        "She brought both quotes to an IB economics lesson. With her tutor, she worked out the exchange rate at which it made sense to switch suppliers. At her interview, that order helped her explain why she wanted to study international business. The University of Hong Kong offered her a place."
+      ]
+    },
+    "lam": {
+      "school": "Guangzhou Zhixin High School",
+      "title": "Lam · CUHK",
+      "subject": "Computer Science & Engineering",
+      "paragraphs": [
+        "When a program failed, Lam could trace the error line by line. When he got an A-Level maths answer wrong, he had often skipped so many steps that he had no idea where to look.",
+        "His tutor suggested debugging his maths. Lam wrote one operation per line and circled the first one that went wrong. Within weeks he could talk a classmate through an entire solution. He took that habit with him to study computer science at the Chinese University of Hong Kong."
+      ]
+    },
+    "wong": {
+      "school": "Shanghai World Foreign Language Academy",
+      "title": "Wong · HKUST",
+      "subject": "Data Science & Artificial Intelligence",
+      "paragraphs": [
+        "Wong spent a month recording how long the bus took to get to school. The average was just twenty minutes. So why was she late so often when it rained?",
+        "In an IB maths lesson, she and her tutor plotted the journeys on two graphs, one for wet days and one for dry days. The much wider spread on wet days showed her how much an average could hide. She went on to study data science and artificial intelligence at the Hong Kong University of Science and Technology."
+      ]
+    },
+    "lee": {
+      "school": "Hong Kong International School",
+      "title": "Lee · University College London",
+      "subject": "Economics & Business",
+      "paragraphs": [
+        "Two cafés near Lee’s home put up their prices. One still had a queue out of the door. The other lost a lot of regulars. Lee brought a question to his economics lesson. Why had the customers reacted so differently?",
+        "His tutor asked him to draw the streets around each café and mark where else someone could buy coffee. Lee used the map to explain price elasticity, then wrote about the two cafés in his university application. The following autumn, he began studying economics and business at University College London."
+      ]
+    }
+  },
   "questions": [
     {
       "title": "Which IB and A-Level subjects can I study?",

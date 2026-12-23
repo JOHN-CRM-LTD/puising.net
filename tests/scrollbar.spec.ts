@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './site';
 
 test('page scrollbar fades when idle and supports dragging from the right edge', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });

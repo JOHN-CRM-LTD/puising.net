@@ -1,0 +1,237 @@
+---
+import type { Copy } from '../site';
+import Arrow from './Arrow.astro';
+import chan from '../assets/story-chan.webp';
+import lam from '../assets/story-lam.webp';
+import wong from '../assets/story-wong.webp';
+import lee from '../assets/story-lee.webp';
+
+interface Props { copy: Copy }
+const { copy } = Astro.props;
+const t = copy.success;
+const profiles = [
+  { story: t.chan, photo: chan, year: 2025 },
+  { story: t.lam, photo: lam, year: 2024 },
+  { story: t.wong, photo: wong, year: 2025 },
+  { story: t.lee, photo: lee, year: 2024 },
+];
+---
+<section id="stories" class="stories" aria-labelledby="stories-heading">
+  <div class="stories-inner">
+    <div class="stories-header">
+      <h2 id="stories-heading">
+        {t.title}<br />{t.lead}{copy.short === 'EN' ? ' ' : ''}<em>{t.emphasis}</em>
+      </h2>
+      <p>{t.intro}</p>
+    </div>
+    <ul class="story-cards">
+      {profiles.map(({ story, photo, year }, i) => (
+        <li>
+          <button class="story-card" type="button" commandfor={'story-' + i} command="show-modal" aria-haspopup="dialog">
+            <img src={photo.src} width={photo.width} height={photo.height} alt="" loading="lazy" />
+            <span class="intake" lang="en">{year} intake</span>
+            <span class="school">{story.school}</span>
+            <span class="student display">{story.title}</span>
+            <span class="subject">{story.subject}</span>
+            <span class="read">{t.read}<span><Arrow /></span></span>
+          </button>
+          <dialog id={'story-' + i} aria-labelledby={'student-' + i} closedby="any">
+            <form method="dialog">
+              <button class="close" aria-label={copy.close}>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                  <path d="m5 5 14 14M19 5 5 19" />
+                </svg>
+              </button>
+            </form>
+            <article class="reader" tabindex="0" aria-labelledby={'student-' + i}>
+              <div class="cover">
+                <img src={photo.src} width={photo.width} height={photo.height} alt="" loading="lazy" />
+              </div>
+              <div class="byline">
+                <span class="label">{t.example} · {year}</span>
+                <h3 id={'student-' + i}>{story.title}</h3>
+                <p>{story.subject}</p>
+              </div>
+              <div class="body">
+                {story.paragraphs.map(text => <p>{text}</p>)}
+              </div>
+            </article>
+          </dialog>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<script>
+  import '../scripts/stories';
+</script>
+
+<style>
+  .stories {
+    background: #fcfaf7; color: var(--ink);
+    padding: clamp(48px,4.5vw,100px) var(--gutter);
+  }
+  :global([data-theme="dark"]) .stories { background: var(--paper); }
+  .stories-inner { max-width: min(85.2vw, 1540px); margin-inline: auto; }
+  .stories-header {
+    display: grid; grid-template-columns: 58% 39%; justify-content: space-between;
+    align-items: end; margin-bottom: clamp(32px,3.9vw,72px);
+  }
+  h2 { font-size: clamp(40px,4.35vw,80px); line-height: 1.08; }
+  h2:lang(zh) { line-height: 1.1; }
+  h2 em { color: var(--accent); font-style: normal; font-weight: 340; }
+  .stories-header p {
+    font-size: clamp(14px,1.13vw,20px); line-height: 1.65;
+    color: var(--secondary); text-wrap: pretty;
+  }
+  .story-cards {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: clamp(16px,1.5vw,27px); padding: 0; list-style: none;
+  }
+  li { container-type: inline-size; }
+  .story-card {
+    display: flex; flex-direction: column; align-items: start; justify-content: end;
+    position: relative; isolation: isolate; overflow: clip;
+    width: 100%; aspect-ratio: 10 / 19; border-radius: 6cqi;
+    background: var(--pine); color: white;
+    text-align: left; padding: 8.5cqi; line-height: 1.45;
+  }
+  img, .story-card::after {
+    position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+  }
+  .story-card img { z-index: -2; }
+  /* Frame each face between the year and the caption. */
+  @media (min-width: 961px) {
+    li:nth-child(1) .story-card img { transform: scale(1.18); transform-origin: 50% 10%; }
+    li:nth-child(2) .story-card img { transform: scale(1.32); transform-origin: 50% 39%; }
+    li:nth-child(3) .story-card img { transform: scale(1.15); transform-origin: 50% 42%; }
+    li:nth-child(4) .story-card img { transform: scale(1.5); transform-origin: 50% 3%; }
+    .student { white-space: pre-line; }
+    li:last-child .student { text-wrap: balance; }
+  }
+  .story-card::after {
+    content: ''; z-index: -1;
+    background: linear-gradient(transparent 27%, #0c090811 38%, #0c09089c 62%, #0c0908e8);
+  }
+  .intake {
+    position: absolute; top: 6cqi; right: 6cqi;
+    padding: .72em 1.05em; border-radius: 99px; background: #fffcf8f5; color: #292422;
+    font-size: clamp(10px,4cqi,14px); line-height: 1.1; letter-spacing: .18em;
+    text-transform: uppercase; font-weight: 650;
+  }
+  .school {
+    font-size: clamp(11px,4.45cqi,16px); letter-spacing: .13em; color: #fffaf2;
+  }
+  .school:lang(en) { letter-spacing: .025em; }
+  .student {
+    margin: .22em 0 .34em; font-size: clamp(20px,9.25cqi,35px); line-height: 1.24;
+    text-wrap: pretty;
+  }
+  .subject { font-size: clamp(12px,5cqi,18px); text-wrap: pretty; }
+  .read {
+    display: flex; width: 100%; align-items: center; justify-content: space-between;
+    border-top: 1px solid #ffffff40; margin-top: 6cqi; padding-top: 6cqi;
+    font-size: clamp(11px,4.6cqi,17px);
+  }
+  .read span {
+    display: grid; place-items: center; width: 12cqi; aspect-ratio: 1;
+    border-radius: 50%; color: var(--black); background: #fffcf8; font-size: 5.7cqi;
+    transition: background-color .25s;
+  }
+  .story-card:focus-visible { outline-color: var(--accent); }
+  .story-card:is(:hover,:focus-visible) .read span { background: var(--lime); }
+  .story-card:is(:hover,:focus-visible) :global(.arrow) { animation: none; }
+
+  :global(html:has(.stories dialog[open])) { overflow: hidden; }
+  dialog {
+    width: min(820px, 92vw); max-width: none; max-height: none;
+    padding: 0; border: 0; color: var(--ink); background: transparent; overflow: visible;
+    font: inherit;
+  }
+  dialog::backdrop {
+    background-color: rgb(5 15 12 / 52%);
+    backdrop-filter: blur(16px);
+    transition: background-color .46s ease, backdrop-filter .46s ease;
+  }
+  @starting-style {
+    dialog[open]::backdrop { background-color: transparent; backdrop-filter: blur(0); }
+  }
+  dialog[data-closing]::backdrop {
+    background-color: transparent; backdrop-filter: blur(0);
+    transition-duration: .43s;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    dialog::backdrop { transition: none; }
+  }
+  .close {
+    display: grid; place-items: center; position: absolute; right: 10px; top: 10px; z-index: 1;
+    width: 44px; height: 44px; border-radius: 50%; background: var(--panel);
+  }
+  .close:hover { background: var(--selected); }
+  .reader {
+    display: grid; grid-template-columns: 32% 1fr;
+    padding-right: 5%; column-gap: 5%; line-height: 1.7;
+    max-height: calc(100dvh - 40px); overflow: auto; overscroll-behavior: contain;
+    background: var(--panel); border-radius: 20px;
+  }
+  .reader:focus-visible { outline-color: var(--accent); outline-offset: -3px; }
+  .cover {
+    grid-row: span 2; position: relative; min-height: 420px;
+    border-radius: 20px 0 0 20px; overflow: hidden;
+  }
+  dialog > .cover {
+    position: absolute; top: 0; left: 0; min-height: 0; pointer-events: none;
+  }
+  .cover img { object-position: center 30%; }
+  .byline { align-self: end; padding-top: 52px; color: var(--accent); }
+  .byline h3 {
+    margin: .32em 0; color: var(--ink); font-size: clamp(24px, 3.2vw, 36px);
+    line-height: 1.18;
+  }
+  .body { padding-block: 24px 40px; }
+  .body p + p { margin-top: 1em; }
+  @media (max-width: 1050px) {
+    .stories-inner { max-width: none; }
+  }
+  @media (max-width: 960px) {
+    .story-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .story-card { aspect-ratio: 5 / 8; padding: 7cqi; }
+    .story-card img { object-position: center 25%; }
+    li:first-child .story-card img { object-position: center 58%; }
+    .school { font-size: clamp(12px,4cqi,15px); }
+    .student { font-size: clamp(22px,8.2cqi,32px); }
+    .subject { font-size: clamp(13px,4.5cqi,17px); }
+    .read { padding-top: 5cqi; margin-top: 5cqi; }
+    .story-card::after {
+      background: linear-gradient(transparent 27%, #0c0908a8 54%, #0c0908ed);
+    }
+    .stories-header { grid-template-columns: 54% 44%; }
+  }
+  @media (max-width: 760px) {
+    .stories-header { grid-template-columns: 1fr; gap: 20px; }
+    .stories-header p { text-wrap: balance; }
+    h2 { font-size: clamp(30px,9.75vw,56px); }
+    .reader { padding: 54px 6% 0; grid-template-columns: 20% 1fr; font-size: 16px; }
+    .cover {
+      grid-row: auto; min-height: 0; aspect-ratio: 1; align-self: center;
+      overflow: hidden; border-radius: 50%;
+    }
+    .cover img { transform: scale(1.45); object-position: center 21%; }
+    li:first-child .cover img { object-position: center 36%; }
+    li:last-child .cover img { object-position: center 6%; }
+    .byline { padding: 0; font-size: 14px; }
+    .body { grid-column: 1 / -1; padding-bottom: 28px; }
+  }
+  @media (max-width: 560px) {
+    .story-cards { grid-template-columns: 1fr; }
+    .story-card { aspect-ratio: 4 / 5; min-height: 420px; border-radius: 18px; padding: 22px; }
+    .student { font-size: clamp(23px,7.7cqi,30px); }
+    .intake { top: 18px; right: 18px; font-size: 11px; }
+    .school, .read { font-size: 13px; }
+    .subject { font-size: clamp(14px,4.3cqi,16px); }
+    /* Keep the arrow clear of the fixed chat button as each card scrolls past. */
+    .read { padding-top: 14px; margin-top: 16px; padding-right: calc(56px - var(--gutter)); }
+    .read span { width: 34px; font-size: 17px; }
+  }
+</style>

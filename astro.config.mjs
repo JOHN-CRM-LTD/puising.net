@@ -7,6 +7,6 @@ export default defineConfig({
   devToolbar: { enabled: false },
   // The font routes are emitted by Astro after Vite processes the stylesheets.
   vite: {
-    build: { rolldownOptions: { external: [/^\/fonts\/sans-(tc|sc)-(400|700)\.woff2$/] } },
+    build: { rolldownOptions: { external: [/^\/fonts\/(sans|serif)-(tc|sc)-[a-z0-9]+\.woff2$/] } },
   },
 });

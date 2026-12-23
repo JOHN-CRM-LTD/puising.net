@@ -1,6 +1,6 @@
 # 培升 Puising
 
-The [Puising website](https://edu.puising.net) is a static Astro site for IB and A-Level tuition, secondary school admissions in Hong Kong, and business courses for adults. It includes a demo enquiry editor. It has no database or form submission endpoint.
+The [Puising website](https://edu.puising.net) is a static Astro site for IB and A-Level tuition, Hong Kong secondary school admissions, business courses for adults, and university admissions in Hong Kong and overseas. It includes a demo enquiry editor. It has no database or form submission endpoint.
 
 ## Deploy to GitHub Pages
 
@@ -20,13 +20,17 @@ Use Node.js 24 LTS and npm. Run `npm ci`, then `npm run dev`. Astro prints the l
 | `/en/` | English | [en.json](src/content/en.json) |
 | `/zh-hans/` | Simplified Chinese | [zh-Hans.json](src/content/zh-Hans.json) |
 
-The routes share the English campaign line in [Hero.astro](src/components/Hero.astro). Keep the three services in the same order across translations. Their order matches the photos in [Programmes.astro](src/components/Programmes.astro), the shortcuts and the enquiry templates.
+Keep all five programmes in the same order across translations, the photos in [Programmes.astro](src/components/Programmes.astro) and the enquiry templates. [Hero.astro](src/components/Hero.astro) features the three programmes with a `tag`, `highlight` and `caption` in its shortcuts, highlights and ticker.
 
-## Demo and publication
+The [Success Stories section](src/components/SuccessStories.astro) at `#stories` pairs four generated portraits and intake years with the `success` entries in each translation. The stories and admissions outcomes are fictional examples. Keep the disclosure in each language until real accounts and photos are approved.
 
-Without `PUBLIC_CONTACT_URL`, the enquiry buttons open an editable draft. Selecting another programme retains edits in memory until the visitor leaves the page. Copying uses the visitor’s clipboard. The site sends no message. Demo pages carry `noindex, nofollow`.
+## Website chat and publication
 
-Before publishing, confirm the copy with Puising, especially the subjects, supported year groups, one-to-one format, languages, workshop schedule and master’s support. The five WebP photographs used by the site are generated illustrations of the services. They do not depict actual students or staff.
+All three languages load the Puising JOHN CRM WebChat widget from the [shared page template](src/pages/[...locale].astro). Its public site key connects to the Puising Demo workspace. Messages sent through the chat bubble go to that workspace, including from local previews. The Playwright suite intercepts the widget script to keep test traffic out of the CRM.
+
+Without `PUBLIC_CONTACT_URL`, the separate enquiry buttons open an editable draft. Selecting another programme retains edits in memory until the visitor leaves the page. Copying uses the visitor’s clipboard. The draft editor never sends messages to WebChat. Demo pages carry `noindex, nofollow`.
+
+Before publishing, confirm the copy with Puising, especially the subjects, supported year groups, university destinations, one-to-one format, languages, workshop schedule and master’s support. The photographs are generated illustrations of the services. They do not depict actual students or staff.
 
 Set `PUBLIC_CONTACT_URL` to an approved public HTTPS, `mailto:` or `tel:` link at build time. This replaces the demo editor with one outbound contact link. Restart the dev server after changing a local `.env` file. The [publication checks](src/site.ts) validate the link format and check for missing or inconsistent translations. They do not verify the business details.
 
@@ -43,6 +47,6 @@ Set `PUBLIC_CONTACT_URL` to an approved public HTTPS, `mailto:` or `tel:` link a
 
 ## Typography and motion
 
-Headings prefer a locally installed Neue Haas Display and fall back to the bundled Inter variable font at its display optical size. Inter also handles Latin body text. The build subsets two weights of Noto Sans TC and SC from the copy. Add translated text to the JSON files to include new glyphs.
+Latin headings prefer a locally installed Neue Haas Display and fall back to bundled Inter. Chinese headings use Noto Serif TC or SC. Body text uses Inter and Noto Sans TC or SC. The build subsets the Chinese fonts from the translations. Keep new heading fields in [the font route](src/pages/fonts/[face].woff2.js) so their glyphs are included.
 
 The opening plays once per tab and skips direct section links, reduced motion and data saver mode. Native disclosures remain usable without JavaScript. [Motion](src/scripts/motion.ts) adds scrolling reveals and coordinates the programme photos and disclosures. [Navigation](src/scripts/navigation.ts) preserves the reading section when switching languages.

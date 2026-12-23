@@ -1,10 +1,10 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './site';
 import AxeBuilder from '@axe-core/playwright';
 
 const languages = [
-  ['/', 'zh-Hant'],
-  ['/en/', 'en'],
-  ['/zh-hans/', 'zh-Hans'],
+  ['/', 'zh-Hant', '每一堂課，都讓你走得更遠。'],
+  ['/en/', 'en', 'Go further, one lesson at a time.'],
+  ['/zh-hans/', 'zh-Hans', '每一节课，都让你走得更远。'],
 ] as const;
 
 async function checkAccessibility(page: Page) {
@@ -16,25 +16,57 @@ async function checkAccessibility(page: Page) {
 
 test('localised metadata, language alternates and preview safeguards', async ({ page, request }) => {
   const sitemap = await (await request.get('/sitemap.xml')).text();
-  for (const [path, lang] of languages) {
+  for (const [path, lang, headline] of languages) {
     await page.goto(path);
     await expect(page.locator('html')).toHaveAttribute('lang', lang);
+    await expect(page.locator('footer a[hreflang]')).toHaveCount(0);
     await expect(page).toHaveTitle(/Puising/);
     await expect(page.locator('meta[name=description]')).toHaveAttribute('content', /.+/);
-    await expect(page.locator('h1')).toHaveText('Go further, one lesson at a time.');
+    const hero = page.locator('h1:lang(' + lang + ')');
+    await expect(hero).toHaveText(headline);
+    await expect(hero).toHaveAccessibleName(headline);
+    if (lang !== 'en') {
+      const face = lang === 'zh-Hant' ? /Noto Serif TC/ : /Noto Serif SC/;
+      const question = page.locator('#programme-heading');
+      await expect(hero).toHaveCSS('font-family', face);
+      await expect(question).toHaveCSS('font-family', face);
+      await expect(question.locator('span')).toHaveCSS('font-weight',
+        await question.evaluate(el => getComputedStyle(el).fontWeight));
+    }
     await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', 'https://edu.puising.net' + path);
     expect(sitemap).toContain('<loc>https://edu.puising.net' + path + '</loc>');
     for (const [target, alternate] of [...languages, ['/', 'x-default']]) {
       await expect(page.locator('link[hreflang="' + alternate + '"]')).toHaveAttribute('href', 'https://edu.puising.net' + target);
     }
     await expect(page.locator('main')).not.toContainText('[');
-    await expect(page.locator('.course')).toHaveCount(3);
+    await expect(page.locator('.course')).toHaveCount(5);
+    await expect(page.locator('.gallery img')).toHaveCount(5);
+    await expect(page.locator('.subjects a')).toHaveCount(3);
+    await expect(page.locator('.highlights li')).toHaveCount(3);
     await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', /campaign.*webp/);
     if (await page.locator('.planner').count()) {
       await expect(page.locator('meta[name=robots]')).toHaveAttribute('content', /noindex/);
       await expect(page.locator('.contact a')).toHaveCount(0);
     } else {
       await expect(page.locator('.contact .channel')).toHaveAttribute('href', /^(https:\/\/|tel:|mailto:)/);
+    }
+  }
+});
+
+test('each language loads Puising WebChat once and leaves its corner clear', async ({ page }) => {
+  for (const [path] of languages) {
+    await page.goto(path);
+    const chat = page.locator('script[data-site-key]');
+    await expect(chat).toHaveCount(1);
+    await expect(chat).toHaveAttribute('src', 'https://app.johncrm.com/widget/chat.js');
+    await expect(chat).toHaveAttribute('data-site-key', 'wc_2a2b769be66c3e863b6ffbc8');
+    await expect(chat).toHaveAttribute('async');
+    for (const width of [320, 390, 768, 1440]) {
+      await page.setViewportSize({ width, height: 820 });
+      const top = page.locator('.bottom a').last();
+      const right = await top.evaluate(el => el.getBoundingClientRect().right);
+      // The fixed 56px button sits 16px from the mobile edge and 28px on desktop.
+      expect(width - right).toBeGreaterThanOrEqual(width <= 640 ? 72 : 84);
     }
   }
 });
@@ -91,8 +123,39 @@ test('menus dismiss with Escape and preserve the reading section across language
   await expect(page).toHaveURL(/\/zh-hans\/#programmes$/);
   await page.locator('.enquire').click();
   await expect(page.locator('#contact-name')).toBeInViewport();
-  await page.locator('footer a[hreflang="zh-Hant"]').click();
+  await hamburger.click();
+  await page.locator('.drawer a[hreflang="zh-Hant"]').click();
   await expect(page).toHaveURL('/#enquire');
+});
+
+test('changing language lands directly on the current section with motion enabled', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  // Checking only the final position would also pass after a long animated scroll.
+  await page.addInitScript(() => {
+    window.addEventListener('scroll', () => {
+      const target = document.getElementById(location.hash.slice(1));
+      document.documentElement.dataset.firstScrollOnTarget = String(
+        !!target && target.getBoundingClientRect().top < innerHeight
+      );
+    }, { once: true });
+  });
+  for (const [width, menu, section, language, path] of [
+    [1440, '.language-picker', 'faq', 'zh-Hans', '/zh-hans/'],
+    [390, '.mobile-menu', 'enquire', 'zh-Hant', '/'],
+  ] as const) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto('/en/#top');
+    await page.evaluate(() => document.fonts.ready);
+    await page.locator('#' + section).evaluate(el => el.scrollIntoView({ behavior: 'instant' }));
+    await page.locator(menu + ' summary').click();
+    await page.locator(menu + ' a[hreflang="' + language + '"]').click();
+    await expect(page).toHaveURL(path + '#' + section);
+    await expect(page.locator('#' + section)).toBeInViewport();
+    await expect(page.locator('html')).toHaveAttribute('data-first-scroll-on-target', 'true');
+    await page.locator('.masthead .brand').click();
+    await expect(page.locator('html')).toHaveCSS('scroll-behavior', 'smooth');
+    await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
+  }
 });
 
 test('no overflow or missing artwork across breakpoints and languages', async ({ page }) => {
@@ -152,7 +215,7 @@ test.describe('touch navigation', () => {
     await expect(page.locator('#contact-name')).toBeInViewport();
     await page.getByRole('combobox').tap();
     await page.getByRole('option').last().tap();
-    await expect(page.locator('textarea')).toHaveValue(/商科/);
+    await expect(page.locator('textarea')).toHaveValue(/海外/);
     await page.getByRole('switch').tap();
     await expect(page.getByRole('switch')).toBeChecked();
     await page.locator('.bottom a').last().tap();
@@ -198,6 +261,25 @@ test('course shortcuts select matching photos, descriptions and editable enquiry
   expect(errors).toEqual([]);
 });
 
+test('university admissions open the matching photo and enquiry in each language', async ({ page }) => {
+  for (const [path] of languages) {
+    await page.goto(path + '#programmes');
+    for (const [index, photo, subject] of [
+      [3, 'hk-universities', /HKU|港大/],
+      [4, 'study-abroad', /overseas|海外/i],
+    ] as const) {
+      const row = page.locator('.course').nth(index);
+      await row.locator('summary').click();
+      await expect(page.locator('.course[open]')).toHaveCount(1);
+      await expect(row.locator('.course-info')).toBeVisible();
+      await expect(page.locator('.gallery img.active')).toHaveAttribute('src', new RegExp(photo));
+      await row.locator('a').click();
+      await expect(page.locator('#programme-name')).toHaveText(await row.locator('.display').innerText());
+      await expect(page.locator('.draft textarea')).toHaveValue(subject);
+    }
+  }
+});
+
 test('FAQ, draft and clipboard fallback work without external requests', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 1150 });
   await page.goto('/en/');
@@ -233,9 +315,9 @@ test('programme choices support keyboard, cancellation and a growing borderless 
   await expect(message).toHaveValue(text);
   await trigger.press('End');
   await trigger.press('Enter');
-  await expect(message).toHaveValue(/business/);
+  await expect(message).toHaveValue(/overseas/);
   await trigger.click();
-  await expect(page.getByRole('option', { selected: true })).toContainText('Business');
+  await expect(page.getByRole('option', { selected: true })).toContainText('Overseas');
   await page.locator('.draft h3').click();
   await expect(trigger).toHaveAttribute('aria-expanded', 'false');
   await trigger.press('Home');
@@ -252,7 +334,6 @@ test('night mode persists across languages, with accessible menus and no underli
   await expect(page.locator('html')).toHaveCSS('color-scheme', 'dark');
   await page.locator('.enquire').click();
   await expect(page.locator('.bottom')).toHaveCSS('border-top-width', '0px');
-  await expect(page.locator('.bottom [aria-current]')).toHaveCSS('text-decoration-line', 'none');
   await page.getByRole('combobox').click();
   await checkAccessibility(page);
   await page.locator('.language-picker summary').click();
