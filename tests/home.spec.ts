@@ -372,33 +372,44 @@ test('animated switch works without storage and keeps the current draft', async 
   await expect(toggle).not.toBeChecked();
 });
 
-test('each university name follows the page language and stays with its monochrome logo', async ({ page }) => {
+test('university logos carry their own lettering and have localised accessible names', async ({ page }) => {
   const ticker = page.locator('.ticker');
   const entries = ticker.getByRole('listitem');
-  const hkust = entries.filter({ has: page.locator('svg.hkust') });
-  for (const [path, name] of [
-    ['/en/', 'The Hong Kong University of Science and Technology'],
-    ['/zh-hans/', '香港科技大学'],
-    ['/', '香港科技大學'],
+  const marks = ticker.getByRole('img');
+  for (const [path, hkust, cityu] of [
+    ['/en/', 'The Hong Kong University of Science and Technology', 'City University of Hong Kong'],
+    ['/zh-hans/', '香港科技大学', '香港城市大学'],
+    ['/', '香港科技大學', '香港城市大學'],
   ]) {
     await page.goto(path);
     await expect(entries).toHaveCount(8);
-    await expect(hkust).toHaveText(name);
-    const names = await entries.locator('span').allTextContents();
-    expect(new Set(names.filter(name => name.trim())).size).toBe(8);
+    await expect(marks).toHaveCount(8);
+    await expect(ticker).toHaveText('');
+    await expect(entries.locator('.hkust')).toHaveAccessibleName(hkust);
+    await expect(entries.locator('.cityu')).toHaveAccessibleName(cityu);
+    const names = await marks.evaluateAll(els => els.map(el => el.getAttribute('aria-label')?.trim()));
+    expect(new Set(names.filter(Boolean)).size).toBe(8);
   }
 
   for (const width of [1440, 390]) {
     await page.setViewportSize({ width, height: 844 });
-    const logos = await entries.locator('svg').evaluateAll(els => els.map(el => ({
-      symbol: el.querySelector('use')?.getAttribute('href'),
-      colour: getComputedStyle(el).fill,
-      labelColour: getComputedStyle(el.nextElementSibling!).color,
-      width: (el as SVGSVGElement).getBBox().width,
-    })));
+    const logos = await marks.evaluateAll(els => els.map(el => {
+      const { width, height } = (el as SVGSVGElement).getBBox();
+      return {
+        symbol: el.querySelector('use')?.getAttribute('href'),
+        colour: getComputedStyle(el).fill,
+        ratio: width / height,
+      };
+    }));
     expect(new Set(logos.map(logo => logo.symbol)).size).toBe(8);
     expect(new Set(logos.map(logo => logo.colour)).size).toBe(1);
-    expect(logos.every(logo => logo.width > 0 && logo.colour === logo.labelColour)).toBe(true);
+    for (const { symbol, ratio } of logos) {
+      if (symbol?.endsWith('#cityu')) {
+        expect(ratio).toBeCloseTo(1.67, 1);
+      } else {
+        expect(ratio).toBeGreaterThan(2.5);
+      }
+    }
     const hero = (await page.locator('.hero').boundingBox())!;
     const row = (await ticker.locator('.track').boundingBox())!;
     const divider = (await page.locator('#programmes .index-rule').boundingBox())!;

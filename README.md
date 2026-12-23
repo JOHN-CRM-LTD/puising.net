@@ -22,7 +22,7 @@ Use Node.js 24 LTS and npm. Run `npm ci`, then `npm run dev`. Astro prints the l
 
 Keep all five programmes in the same order across translations, the photos in [Programmes.astro](src/components/Programmes.astro) and the enquiry templates. [Hero.astro](src/components/Hero.astro) features the three programmes with a `tag`, `highlight` and `caption` in its shortcuts and highlights.
 
-[UniversityMarquee.astro](src/components/UniversityMarquee.astro) pairs each of the [eight UGC-funded universities](https://www.ugc.edu.hk/eng/ugc/site/fund_inst.html) with its name in the selected language. The `universities` keys in each translation match the [SVG symbol IDs](public/universities.svg). The row uses a single colour per theme and becomes a static grid with reduced motion.
+[UniversityMarquee.astro](src/components/UniversityMarquee.astro) shows the [eight UGC-funded universities](https://www.ugc.edu.hk/eng/ugc/site/fund_inst.html) with the lettering built into each logo. CityU uses its standalone mark. The `universities` keys match the [SVG symbol IDs](src/assets/universities.svg) and supply full names in the selected language for screen readers. The row uses one colour per theme and becomes a static grid with reduced motion.
 
 The [Success Stories section](src/components/SuccessStories.astro) at `#stories` pairs four generated portraits and intake years with the `success` entries in each translation. The stories and admissions outcomes are fictional examples. Keep the disclosure in each language until real accounts and photos are approved.
 
