@@ -14,6 +14,16 @@
   "enquire": "立即查詢",
   "heroTitle": ["每一堂課，", "都讓你", "走得更遠。"],
   "explore": "探索課程",
+  "universities": {
+    "hku": "香港大學",
+    "cuhk": "香港中文大學",
+    "hkust": "香港科技大學",
+    "polyu": "香港理工大學",
+    "cityu": "香港城市大學",
+    "hkbu": "香港浸會大學",
+    "lingnan": "嶺南大學",
+    "eduhk": "香港教育大學"
+  },
   "city": "香港",
   "programmeTitle": "你想學習",
   "programmeEnd": "甚麼？",

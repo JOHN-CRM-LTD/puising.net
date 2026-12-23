@@ -14,6 +14,16 @@
   "enquire": "Enquire now",
   "heroTitle": ["Go further,", "one lesson", "at a time."],
   "explore": "Explore programmes",
+  "universities": {
+    "hku": "The University of Hong Kong",
+    "cuhk": "The Chinese University of Hong Kong",
+    "hkust": "The Hong Kong University of Science and Technology",
+    "polyu": "The Hong Kong Polytechnic University",
+    "cityu": "City University of Hong Kong",
+    "hkbu": "Hong Kong Baptist University",
+    "lingnan": "Lingnan University",
+    "eduhk": "The Education University of Hong Kong"
+  },
   "city": "Hong Kong",
   "programmeTitle": "What do you want to",
   "programmeEnd": "learn?",

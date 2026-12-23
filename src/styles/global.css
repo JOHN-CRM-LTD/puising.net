@@ -87,6 +87,7 @@
   --line: #0b0f0d42;
   --gutter: 4vw;
   --section: clamp(65px, 7.6vw, 160px);
+  --ticker-gap: calc(var(--section) / 2);
   --header: clamp(72px, 5.55vw, 92px);
   --ease: cubic-bezier(.2,.72,.15,1);
   --cjk: 'Noto Sans TC', 'PingFang TC';
@@ -95,6 +96,7 @@
   color: var(--ink);
   background: var(--paper);
   scroll-padding-top: var(--header);
+  -webkit-tap-highlight-color: transparent;
   -webkit-text-size-adjust: 100%;
 }
 :root[data-theme="dark"] {
@@ -110,7 +112,6 @@
   --secondary: #c0cbc3;
   --about-blue: #071936;
   --pine: #0d241d;
-  --ticker: #123228;
   --line: #edf5e934;
 }
 @media (prefers-reduced-motion: no-preference) {

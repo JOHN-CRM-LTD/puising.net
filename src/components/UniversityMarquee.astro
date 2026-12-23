@@ -1,0 +1,73 @@
+---
+import type { Copy } from '../site';
+
+interface Props { names: Copy['universities'] }
+const universities = Object.entries(Astro.props.names);
+---
+<div class="ticker">
+  <div class="track">
+    {[0, 1].map(i => (
+      <ul class="logos" aria-hidden={i === 1 ? 'true' : undefined}>
+        {universities.map(([id, name]) => (
+          <li>
+            <svg class={id} aria-hidden="true">
+              <use href={`/universities.svg#${id}`} />
+            </svg>
+            <span>{name}</span>
+          </li>
+        ))}
+      </ul>
+    ))}
+  </div>
+</div>
+<style>
+  .ticker {
+    overflow: hidden;
+    padding-top: var(--ticker-gap);
+    color: #57738b;
+    font-size: clamp(40px, 3.8vw, 86px);
+  }
+  :global([data-theme="dark"]) .ticker { color: #a9bed0; }
+  .track { display: flex; width: max-content; }
+  .logos {
+    display: flex; align-items: center; justify-content: space-around;
+    min-width: 100vw; list-style: none; padding: 0;
+  }
+  li { display: flex; align-items: center; gap: .24em; padding-inline: .7em; }
+  span {
+    font: 540 clamp(15px, 1.22vw, 26px)/1.2 var(--sans);
+    max-width: 13em; letter-spacing: -.02em; text-wrap: balance; overflow-wrap: normal;
+  }
+  span:lang(zh) {
+    font: 600 clamp(17px, 1.55vw, 34px)/1.3 var(--serif);
+    letter-spacing: .04em;
+  }
+  svg { flex: none; width: 1em; height: 1em; fill: currentColor; stroke-linejoin: round; }
+  /* Balance the fine lines of the shields with the heavier, solid marks. */
+  .hku { height: 1.12em; stroke: currentColor; stroke-width: .45; }
+  .cuhk { width: 1.3em; height: 1.02em; stroke: currentColor; stroke-width: 1.85; }
+  .hkust { width: .72em; }
+  .hkbu { height: .86em; }
+  .polyu, .lingnan, .eduhk { height: .84em; }
+  .cityu { width: 1.17em; height: .7em; stroke: currentColor; stroke-width: .4; }
+  @media (prefers-reduced-motion: no-preference) {
+    .ticker { mask-image: linear-gradient(90deg, transparent, black 5%, black 95%, transparent); }
+    .track { animation: travel 54s linear infinite; }
+    /* Keep shorter English names from leaving a large gap before the next logo. */
+    :is(.hku, .cityu, .hkbu) + span:lang(en) { max-width: 8.6em; }
+    :is(.cuhk, .polyu) + span:lang(en) { max-width: 11.25em; }
+  }
+  @keyframes travel { to { transform: translateX(-50%); } }
+  @media (prefers-reduced-motion: reduce) {
+    .track { width: 100%; }
+    .logos {
+      display: grid; grid-template-columns: repeat(4, 1fr); align-items: start;
+      width: 100%; min-width: 0; padding-inline: var(--gutter); gap: .7em .35em;
+    }
+    .logos[aria-hidden] { display: none; }
+    li { display: grid; grid-template-rows: 1.12em auto; place-items: center; text-align: center; padding: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) and (max-width: 760px) {
+    .logos { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>

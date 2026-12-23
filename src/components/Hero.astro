@@ -1,7 +1,7 @@
 ---
 import type { Copy } from '../site';
 import Pill from './Pill.astro';
-import Star from './Star.astro';
+import UniversityMarquee from './UniversityMarquee.astro';
 import campaign from '../assets/campaign.webp';
 import admissions from '../assets/admissions.webp';
 import tutorial from '../assets/tutorial.webp';
@@ -36,11 +36,7 @@ const featured = copy.courses.flatMap((course, index) => 'tag' in course ? [{ ..
     </div>
   </div>
 </section>
-<div class="ticker" aria-hidden="true">
-  <div class="track">
-    {[0,1].map(() => <div>{featured.map(c => <><span>{c.name}</span><Star /></>)}</div>)}
-  </div>
-</div>
+<UniversityMarquee names={copy.universities} />
 <script is:inline>
   // Keep direct links and repeat visits instant. The overlay never intercepts input.
   try {
@@ -122,16 +118,6 @@ const featured = copy.courses.flatMap((course, index) => 'tag' in course ? [{ ..
   }
   .highlights li + li { padding-left: 1.6vw; border-left: 1px solid #ffffff66; }
   .highlights strong { display: block; font-size: clamp(29px,3.07vw,72px); margin-bottom: .13em; letter-spacing: -.035em; }
-  .ticker {
-    overflow: hidden; background: var(--ticker, #153d32); color: #f6f5e9;
-    font: 570 clamp(28px,3.1vw,72px)/1.12 var(--display); letter-spacing: -.04em;
-    padding-block: .38em;
-  }
-  .track, .track div { display: flex; align-items: center; width: max-content; }
-  .track { animation: travel 38s linear infinite; }
-  .track div { min-width: 100vw; justify-content: space-around; }
-  .track :global(svg) { margin-inline: .85em; color: var(--lime); width: .67em; }
-  @keyframes travel { to { transform: translateX(-50%); } }
   .opening { display: none; }
   @media (prefers-reduced-motion: no-preference) {
     .entering .opening {
@@ -183,10 +169,5 @@ const featured = copy.courses.flatMap((course, index) => 'tag' in course ? [{ ..
     .highlights li + li { padding-left: 3vw; }
     .highlights strong { font-size: clamp(27px,7.5vw,38px); }
     .photos { width: 37vw; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .track div { flex-wrap: wrap; gap: .4em 1em; width: 100vw; justify-content: center; padding: .4em; }
-    .track div + div, .track :global(svg) { display: none; }
-    .ticker { font-size: clamp(16px,2.2vw,36px); }
   }
 </style>

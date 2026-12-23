@@ -202,6 +202,14 @@ test('WCAG scan of desktop, expanded programme and mobile navigation', async ({ 
 test.describe('touch navigation', () => {
   test.use({ isMobile: true, hasTouch: true, viewport: { width: 360, height: 740 } });
 
+  test('tappable controls have no rectangular browser highlight', async ({ page }) => {
+    await page.goto('/');
+    const colours = await page.locator('a, button, summary, [role="option"]').evaluateAll(controls =>
+      controls.map(control => getComputedStyle(control).getPropertyValue('-webkit-tap-highlight-color'))
+    );
+    expect([...new Set(colours)]).toEqual(['rgba(0, 0, 0, 0)']);
+  });
+
   test('the menu, programme and enquiry links need no hover', async ({ page }) => {
     await page.goto('/zh-hans/');
     const trigger = page.locator('.mobile-menu summary');
@@ -362,6 +370,45 @@ test('animated switch works without storage and keeps the current draft', async 
     el.parentElement!.getBoundingClientRect().left + 15)).toBe(true);
   await toggle.click();
   await expect(toggle).not.toBeChecked();
+});
+
+test('each university name follows the page language and stays with its monochrome logo', async ({ page }) => {
+  const ticker = page.locator('.ticker');
+  const entries = ticker.getByRole('listitem');
+  const hkust = entries.filter({ has: page.locator('svg.hkust') });
+  for (const [path, name] of [
+    ['/en/', 'The Hong Kong University of Science and Technology'],
+    ['/zh-hans/', '香港科技大学'],
+    ['/', '香港科技大學'],
+  ]) {
+    await page.goto(path);
+    await expect(entries).toHaveCount(8);
+    await expect(hkust).toHaveText(name);
+    const names = await entries.locator('span').allTextContents();
+    expect(new Set(names.filter(name => name.trim())).size).toBe(8);
+  }
+
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: 844 });
+    const logos = await entries.locator('svg').evaluateAll(els => els.map(el => ({
+      symbol: el.querySelector('use')?.getAttribute('href'),
+      colour: getComputedStyle(el).fill,
+      labelColour: getComputedStyle(el.nextElementSibling!).color,
+      width: (el as SVGSVGElement).getBBox().width,
+    })));
+    expect(new Set(logos.map(logo => logo.symbol)).size).toBe(8);
+    expect(new Set(logos.map(logo => logo.colour)).size).toBe(1);
+    expect(logos.every(logo => logo.width > 0 && logo.colour === logo.labelColour)).toBe(true);
+    const hero = (await page.locator('.hero').boundingBox())!;
+    const row = (await ticker.locator('.track').boundingBox())!;
+    const divider = (await page.locator('#programmes .index-rule').boundingBox())!;
+    expect(row.y - (hero.y + hero.height)).toBeCloseTo(divider.y - (row.y + row.height), 0);
+  }
+
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await expect(entries).toHaveCount(8);
+  const start = (await entries.first().boundingBox())!.x;
+  await expect.poll(async () => (await entries.first().boundingBox())!.x).toBeLessThan(start - 1);
 });
 
 test('reduced motion skips the opening, moving strip and scroll effects', async ({ page }) => {

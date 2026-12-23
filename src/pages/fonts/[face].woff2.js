@@ -8,7 +8,7 @@ const require = createRequire(import.meta.url);
 // Keep the first-paint serif download to the glyphs used in headings.
 function headings(copy) {
   return [
-    ...copy.heroTitle, copy.programmeTitle, copy.programmeEnd,
+    ...copy.heroTitle, ...Object.values(copy.universities), copy.programmeTitle, copy.programmeEnd,
     ...copy.courses.map(course => course.name),
     copy.meet, copy.teaching, copy.teachingEnd, ...copy.features.map(feature => feature.title),
     copy.success.title, copy.success.lead, copy.success.emphasis,
