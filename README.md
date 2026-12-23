@@ -1,6 +1,14 @@
 # 培升 Puising
 
-The [Puising website](https://puising.net) is a static Astro site for IB and A-Level tuition, secondary school admissions in Hong Kong, and business courses for adults. It includes a demo enquiry editor. It has no database or form submission endpoint.
+The [Puising website](https://edu.puising.net) is a static Astro site for IB and A-Level tuition, secondary school admissions in Hong Kong, and business courses for adults. It includes a demo enquiry editor. It has no database or form submission endpoint.
+
+## Deploy to GitHub Pages
+
+Each push to `main` runs the [Pages workflow](https://github.com/JOHN-CRM-LTD/puising.net/actions/workflows/deploy.yml). It checks the site, builds it with Node.js 24 and publishes only `dist/`. A failed build leaves the previous deployment live. To redeploy the latest commit, run the workflow manually on `main`.
+
+By default the deployed site uses the demo enquiry editor and asks search engines to skip indexing. Set the GitHub Actions repository variable `PUBLIC_CONTACT_URL` to the approved public contact link to use `npm run build:release` on the next run.
+
+GitHub Pages serves `edu.puising.net` using GitHub Actions. Squarespace points the `edu` CNAME to `john-crm-ltd.github.io`. Keep the repository public to use Pages and standard Linux runners on GitHub Free.
 
 ## Run locally
 

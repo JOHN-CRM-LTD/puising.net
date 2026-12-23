@@ -22,10 +22,10 @@ test('localised metadata, language alternates and preview safeguards', async ({ 
     await expect(page).toHaveTitle(/Puising/);
     await expect(page.locator('meta[name=description]')).toHaveAttribute('content', /.+/);
     await expect(page.locator('h1')).toHaveText('Go further, one lesson at a time.');
-    await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', 'https://puising.net' + path);
-    expect(sitemap).toContain('<loc>https://puising.net' + path + '</loc>');
+    await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', 'https://edu.puising.net' + path);
+    expect(sitemap).toContain('<loc>https://edu.puising.net' + path + '</loc>');
     for (const [target, alternate] of [...languages, ['/', 'x-default']]) {
-      await expect(page.locator('link[hreflang="' + alternate + '"]')).toHaveAttribute('href', 'https://puising.net' + target);
+      await expect(page.locator('link[hreflang="' + alternate + '"]')).toHaveAttribute('href', 'https://edu.puising.net' + target);
     }
     await expect(page.locator('main')).not.toContainText('[');
     await expect(page.locator('.course')).toHaveCount(3);

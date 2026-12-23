@@ -1,7 +1,7 @@
 import { defineConfig } from 'astro/config';
 
 export default defineConfig({
-  site: 'https://puising.net',
+  site: 'https://edu.puising.net',
   output: 'static',
   trailingSlash: 'always',
   devToolbar: { enabled: false },
