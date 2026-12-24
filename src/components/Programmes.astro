@@ -50,7 +50,11 @@ const { copy } = locale;
   h3 { font-size: clamp(26px,2.45vw,52px); line-height: 1.07; }
   p { margin-block: 1em 1.65em; line-height: 1.55; text-wrap: pretty; }
   .more { margin-top: auto; display: flex; align-items: center; justify-content: space-between; font-weight: 600; }
-  .go { width: 2.6em; aspect-ratio: 1; display: grid; place-items: center; border-radius: 50%; color: var(--paper); background: var(--ink); }
+  .go {
+    width: 2.6em; aspect-ratio: 1; display: grid; place-items: center; border-radius: 50%;
+    color: var(--paper); background: var(--ink); transition: color .25s, background-color .25s;
+  }
+  .course:is(:hover,:focus-visible) .go { color: var(--navy); background: var(--lime); }
   @media (prefers-reduced-motion: no-preference) {
     .course:is(:focus-visible,:hover) { translate: 0 -6px; }
     .course:is(:focus-visible,:hover) img { scale: 1.045; }

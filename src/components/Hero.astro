@@ -90,9 +90,9 @@ const featured = programmes.map(id => ({ ...copy.courses[id], path: pagePath(loc
     background: #ffffff16; border: 1px solid #ffffff5e;
     transition: background .3s, color .3s;
   }
-  .subjects a::before { content: ''; width: .45em; aspect-ratio: 1; border-radius: 50%; background: var(--powder); }
+  .subjects a::before { content: ''; width: .45em; aspect-ratio: 1; border-radius: 50%; background: var(--lime); }
   .subjects a:is(:hover,:focus-visible) { color: var(--navy); background: white; }
-  .subjects a:is(:hover,:focus-visible)::before { background: var(--blue); }
+  .subjects a:is(:hover,:focus-visible)::before { background: var(--navy); }
   .lead {
     flex: 1 0 auto; display: flex; flex-direction: column; justify-content: center;
     padding-block: clamp(32px,min(6svh,4vw),90px);

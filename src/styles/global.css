@@ -74,6 +74,8 @@
   --blue: #386f9f;
   --sky: #8fcaf5;
   --powder: #c1e2fa;
+  --sage: #c4d2aa;
+  --lime: #ecf864;
   --ink: var(--navy);
   --paper: #fff;
   --panel: #fff;
@@ -224,14 +226,15 @@ summary::-webkit-details-marker { display: none; }
 .pill.light { background: white; color: var(--navy); }
 .pill .disc {
   display: grid; place-items: center;
+  flex: none;
   width: max(34px, 2.33em);
   aspect-ratio: 1;
   border-radius: 50%;
   color: var(--navy);
-  background: var(--powder);
+  background: var(--sage);
   transition: background-color .3s;
 }
-.pill:is(:hover,:focus-visible) .disc { background: var(--sky); }
+.pill:is(:hover,:focus-visible) .disc { background: var(--lime); }
 .pill:focus-visible { outline-color: var(--navy); box-shadow: 0 0 0 5px white; }
 .label {
   font: 620 clamp(12px,.86vw,16px)/1.55 var(--sans);

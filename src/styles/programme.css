@@ -52,8 +52,6 @@
 }
 .programme-page .source:hover { text-decoration: underline; text-underline-offset: .22em; }
 .programme-page .tile .pill { margin-top: 1.25em; max-width: 100%; white-space: normal; }
-.programme-page .pill .disc { flex: none; background: var(--selected); color: var(--ink); }
-.programme-page .pill:hover .disc { background: var(--powder); color: var(--navy); }
 @media (max-width: 960px) {
   .programme-page .tiles { grid-template-columns: 1fr; }
   .programme-page .spotlight { grid-template-columns: 1fr; gap: 26px; }
