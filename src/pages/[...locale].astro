@@ -1,5 +1,7 @@
 ---
-import { isDraft, locales, type Locale } from '../site';
+import { isDraft, locales, pages, pagePath, type Locale, type Programme } from '../site';
+import { programmeImages } from '../programmeImages';
+import ProgrammePage from '../components/ProgrammePage.astro';
 import Header from '../components/Header.astro';
 import Scrollbar from '../components/Scrollbar.astro';
 import Hero from '../components/Hero.astro';
@@ -11,55 +13,64 @@ import displayFont from '@fontsource-variable/inter/files/inter-latin-standard-n
 import '../styles/global.css';
 
 export function getStaticPaths() {
-  return locales.map(locale => ({
-    params: { locale: locale.path.slice(1, -1) || undefined },
-    props: { locale },
+  return pages.map(({ locale, programme, path }) => ({
+    params: { locale: path.slice(1, -1) || undefined },
+    props: { locale, programme },
   }));
 }
 
-interface Props { locale: Locale }
-const { locale } = Astro.props;
-const { lang, path, copy } = locale;
-const canonical = new URL(path, Astro.site);
+interface Props { locale: Locale; programme?: Programme }
+const { locale, programme } = Astro.props;
+const { lang, copy } = locale;
+const canonical = new URL(pagePath(locale, programme), Astro.site);
+const course = programme && copy.courses[programme];
+const title = course ? course.name + ' | Puising 培升' : copy.title;
+const description = course?.summary ?? copy.description;
+const cover = programme ? programmeImages[programme] : campaign;
 ---
 <!doctype html>
-<html lang={lang}>
+<html lang={lang} data-programme={programme}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#285c89" />
+    <meta name="theme-color" content={programme ? '#fcfaf7' : '#386f9f'} data-dark="#101d2a" />
     <script is:inline>
       // Apply the saved palette before the browser paints this language's page.
       try {
         if (localStorage.getItem('puising-theme') === 'dark') {
           document.documentElement.dataset.theme = 'dark';
-          document.querySelector('meta[name="theme-color"]').content = '#101512';
+          const theme = document.querySelector('meta[name="theme-color"]');
+          theme.content = theme.dataset.dark;
         }
       } catch { /* Storage may be unavailable in private browsing. */ }
     </script>
-    <title>{copy.title}</title>
-    <meta name="description" content={copy.description} />
+    <title>{title}</title>
+    <meta name="description" content={description} />
     {isDraft && <meta name="robots" content="noindex, nofollow" />}
     <link rel="icon" type="image/svg+xml" href="/mark.svg" />
     <link rel="preload" as="font" href={displayFont} type="font/woff2" crossorigin />
     <link rel="canonical" href={canonical} />
-    {locales.map(item => <link rel="alternate" hreflang={item.lang} href={new URL(item.path, Astro.site)} />)}
-    <link rel="alternate" hreflang="x-default" href={Astro.site} />
+    {locales.map(item => <link rel="alternate" hreflang={item.lang} href={new URL(pagePath(item, programme), Astro.site)} />)}
+    <link rel="alternate" hreflang="x-default" href={new URL(pagePath(locales[0], programme), Astro.site)} />
     <meta property="og:type" content="website" />
-    <meta property="og:title" content={copy.title} />
-    <meta property="og:description" content={copy.description} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
-    <meta property="og:image" content={new URL(campaign.src, Astro.site)} />
+    <meta property="og:image" content={new URL(cover.src, Astro.site)} />
   </head>
   <body id="top">
-    <Header locale={locale} />
+    <Header locale={locale} programme={programme} />
     <Scrollbar />
     <main id="main">
-      <Hero copy={copy} />
-      <Programmes copy={copy} />
-      <About copy={copy} />
+      {programme ? <ProgrammePage locale={locale} programme={programme} /> : (
+        <>
+          <Hero locale={locale} />
+          <Programmes locale={locale} />
+          <About copy={copy} />
+        </>
+      )}
     </main>
-    <Footer locale={locale} />
+    <Footer locale={locale} programme={programme} />
     <script>
       import '../scripts/navigation';
       import '../scripts/motion';

@@ -2,7 +2,7 @@ const masthead = document.querySelector<HTMLElement>('.masthead')!;
 const menus = document.querySelectorAll<HTMLDetailsElement>('[data-menu]');
 const sections = Array.from(document.querySelectorAll<HTMLElement>('main section[id], footer[id]'));
 const languageLinks = document.querySelectorAll<HTMLAnchorElement>('a[hreflang]');
-const navLinks = document.querySelectorAll<HTMLAnchorElement>('.desktop-nav a');
+const navLinks = document.querySelectorAll<HTMLAnchorElement>('.desktop-nav a[href^="#"]');
 
 function currentSection() {
   const threshold = Math.min(innerHeight * .4, 350);

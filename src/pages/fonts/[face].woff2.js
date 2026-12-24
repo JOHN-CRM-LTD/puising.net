@@ -9,11 +9,17 @@ const require = createRequire(import.meta.url);
 function headings(copy) {
   return [
     ...copy.heroTitle, copy.programmeTitle, copy.programmeEnd,
-    ...copy.courses.map(course => course.name),
+    ...Object.values(copy.courses).flatMap(course => [
+      course.name, ...course.headline, ...course.guide,
+      ...course.options.flatMap(item => [item.name, item.title]),
+    ]),
+    ...copy.courses.admissions.steps, copy.courses.admissions.universityTitle,
+    ...copy.courses.tutoring.lesson, ...copy.courses.tutoring.steps.map(item => item.title),
+    ...copy.courses['ai-education'].chart,
     copy.meet, copy.teaching, copy.teachingEnd, ...copy.features.map(feature => feature.title),
     copy.success.title, copy.success.lead, copy.success.emphasis,
     ...Object.values(copy.success).filter(item => typeof item === 'object').map(story => story.title),
-    copy.contact, copy.draft,
+    copy.faq, copy.contact, copy.draft,
   ].join('');
 }
 

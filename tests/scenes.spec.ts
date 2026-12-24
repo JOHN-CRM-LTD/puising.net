@@ -18,7 +18,8 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 
     expect((await page.locator('.about-frame').boundingBox())!.height).toBeGreaterThanOrEqual(
       viewport.height - (await page.locator('header').boundingBox())!.height - 1,
     );
-    const blue = await colour();
+    const aboutBlue = await colour();
+    await expect(page.locator('#about-heading')).toHaveCSS('color', 'rgb(255, 255, 255)');
 
     // A short scroll should hold the whole composition, including the text.
     await scrollToSection('#about');
@@ -27,7 +28,7 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 
     await page.evaluate(() => scrollBy({ top: innerHeight * .18, behavior: 'instant' }));
     expect(Math.abs((await story.boundingBox())!.y - initialY)).toBeLessThan(2);
     await expect(portrait).toHaveCSS('opacity', '1');
-    expect(await colour()).toBe(blue);
+    expect(await colour()).toBe(aboutBlue);
 
     // Put the join halfway down the screen and wait for an intermediate frame.
     await page.locator('#approach').evaluate(el => {
@@ -38,21 +39,24 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 
     await expect.poll(opacity).toBeLessThan(.6);
     expect(await opacity()).toBeGreaterThan(.5);
     const blend = await colour();
-    expect(blend).not.toBe(blue);
+    expect(blend).not.toBe(aboutBlue);
+    await expect(page.locator('#teaching-heading')).toHaveCSS('color', 'rgb(0, 0, 0)');
     await expect(page.locator('#approach')).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
 
     await scrollToSection('#approach');
     await expect(portrait).toHaveCSS('opacity', '0');
-    const green = await colour();
-    expect(green).not.toBe(blend);
+    const teachingBlue = await colour();
+    expect(teachingBlue).not.toBe(blend);
+    await expect(page.locator('#teaching-heading')).toHaveCSS('color', 'rgb(16, 43, 67)');
     await expect(page.locator('#faq')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
 
     await scrollToSection('#about');
     await expect(portrait).toHaveCSS('opacity', '1');
-    await expect.poll(colour).toBe(blue);
+    await expect.poll(colour).toBe(aboutBlue);
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await expect(page.locator('.about-frame')).toHaveCSS('position', 'relative');
-    await expect(page.locator('#approach')).toHaveCSS('background-color', 'rgb(16, 46, 37)');
+    await expect(page.locator('#about')).toHaveCSS('background-color', 'rgb(56, 111, 159)');
+    await expect(page.locator('#approach')).toHaveCSS('background-color', 'rgb(201, 227, 247)');
     await expect(portrait).toHaveCSS('opacity', '1');
   });
 }

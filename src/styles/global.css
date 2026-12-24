@@ -70,21 +70,24 @@
 }
 :root {
   color-scheme: light;
-  --black: #0b0f0d;
-  --ink: var(--black);
+  --navy: #102b43;
+  --blue: #386f9f;
+  --sky: #8fcaf5;
+  --powder: #c1e2fa;
+  --ink: var(--navy);
   --paper: #fff;
   --panel: #fff;
   --field: #ffffffd9;
-  --footer: #e1ecd8;
-  --hover: #0b0f0d0c;
-  --selected: #e6efdb;
-  --accent: #2b5c45;
-  --secondary: #454c48;
-  --about-blue: #04358e;
-  --pine: #102e25;
-  --sage: #c4d2aa;
-  --lime: #ecf864;
-  --line: #0b0f0d42;
+  --footer: #dceefb;
+  --hover: #386f9f12;
+  --selected: #e0f0fc;
+  --accent: var(--blue);
+  --secondary: #405970;
+  --about-blue: var(--blue);
+  --teaching-blue: #c9e3f7;
+  --radius: clamp(20px, 2.1vw, 38px);
+  --gap: clamp(14px, 1.6vw, 32px);
+  --card-shadow: 0 8px 36px #1739550d;
   --gutter: 4vw;
   --section: clamp(65px, 7.6vw, 160px);
   --ticker-gap: calc(var(--section) / 2);
@@ -99,20 +102,28 @@
   -webkit-tap-highlight-color: transparent;
   -webkit-text-size-adjust: 100%;
 }
+:root[data-programme] {
+  --paper: #fcfaf7;
+  --footer: #f2ede5;
+  --hover: #f2ede5;
+  --selected: #f5f1eb;
+  --accent: #2d628e;
+  --card-shadow: 0 5px 28px #5339110e;
+}
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --ink: #f2f4ec;
-  --paper: #101512;
-  --panel: #232c27;
-  --field: #28352e;
-  --footer: #17251e;
-  --hover: #f0ffe911;
-  --selected: #394c3d;
-  --accent: #c2ddaa;
-  --secondary: #c0cbc3;
-  --about-blue: #071936;
-  --pine: #0d241d;
-  --line: #edf5e934;
+  --ink: #eff7ff;
+  --paper: #101d2a;
+  --panel: #1d3246;
+  --field: #243d54;
+  --footer: #172e43;
+  --hover: #c1e2fa16;
+  --selected: #304e69;
+  --accent: #abd7f8;
+  --secondary: #bed2e4;
+  --about-blue: #224769;
+  --teaching-blue: #1a344d;
+  --card-shadow: 0 4px 22px #07121d30;
 }
 @media (prefers-reduced-motion: no-preference) {
   :root.smooth-scroll { scroll-behavior: smooth; }
@@ -142,14 +153,12 @@ body {
   overflow-wrap: anywhere;
 }
 body:lang(zh) { letter-spacing: .01em; }
-/* Keep course labels and body copy legible as the page darkens behind them. */
+/* Keep small labels legible as the background fades into and out of About. */
 :root:not([data-theme="dark"]) main[data-scene="tint"] { color: black; }
 main[data-scene="deep"] { color: white; }
-main:is([data-scene="tint"], [data-scene="deep"]) .programmes {
+main:is([data-scene="tint"], [data-scene="deep"]) :is(.programmes, .approach) {
   --accent: currentColor; --secondary: currentColor;
 }
-main[data-scene="deep"] .programmes { --ink: white; --paper: var(--about-blue); --line: #ffffff52; }
-main[data-scene] .programmes .pill { transition: none; }
 h1, h2, h3, p, ul, ol { margin: 0; }
 h1, h2, h3, .display {
   font: 630 clamp(42px,5.35vw,122px)/.99 var(--display);
@@ -169,7 +178,7 @@ img { display: block; max-width: 100%; }
 summary { list-style: none; cursor: pointer; }
 summary::-webkit-details-marker { display: none; }
 :focus-visible { outline: 3px solid currentColor; outline-offset: 4px; }
-::selection { background: var(--sage); color: var(--black); }
+::selection { background: var(--powder); color: var(--navy); }
 .shell { margin-inline: var(--gutter); }
 .brand {
   display: inline-flex;
@@ -212,18 +221,18 @@ summary::-webkit-details-marker { display: none; }
   white-space: nowrap;
   transition: color .3s, background-color .3s;
 }
-.pill.light { background: white; color: var(--black); }
+.pill.light { background: white; color: var(--navy); }
 .pill .disc {
   display: grid; place-items: center;
   width: max(34px, 2.33em);
   aspect-ratio: 1;
   border-radius: 50%;
-  color: var(--black);
-  background: var(--sage);
+  color: var(--navy);
+  background: var(--powder);
   transition: background-color .3s;
 }
-.pill:is(:hover,:focus-visible) .disc { background: var(--lime); }
-.pill:focus-visible { outline-color: var(--black); box-shadow: 0 0 0 5px white; }
+.pill:is(:hover,:focus-visible) .disc { background: var(--sky); }
+.pill:focus-visible { outline-color: var(--navy); box-shadow: 0 0 0 5px white; }
 .label {
   font: 620 clamp(12px,.86vw,16px)/1.55 var(--sans);
   text-transform: uppercase;
@@ -232,8 +241,7 @@ summary::-webkit-details-marker { display: none; }
 .label:lang(zh) { font-size: clamp(14px,1.04vw,18px); }
 .index-rule {
   display: grid; grid-template-columns: 17% auto 1fr;
-  align-items: center; padding-top: clamp(14px, 1.5vw, 28px);
-  border-top: 1px solid var(--line);
+  align-items: center;
 }
 .index-rule span:last-child:not(:nth-child(2)) { justify-self: end; color: var(--secondary); }
 .sign { position: relative; width: 19px; height: 19px; flex: none; }

@@ -1,5 +1,6 @@
 ---
 import meet from '../assets/meet.webp';
+import Questions from './Questions.astro';
 import Star from './Star.astro';
 import SuccessStories from './SuccessStories.astro';
 import type { Copy } from '../site';
@@ -9,6 +10,16 @@ const { copy } = Astro.props;
 <section class="about" id="about" aria-labelledby="about-heading">
   <div class="about-frame">
     <div class="portrait">
+      <!-- Lower the alpha where blue dominates red and green, letting the
+           sky show through the cobalt backdrop and fine strands of hair. -->
+      <svg width="0" height="0" aria-hidden="true" style="position: absolute">
+        <filter id="portrait-sky" color-interpolation-filters="sRGB">
+          <feColorMatrix values="1 0 0 0 0
+                                 0 1 0 0 0
+                                 0 0 1 0 0
+                                 2 4 -6 2.2 0" />
+        </filter>
+      </svg>
       <img loading="lazy" src={meet.src} alt="" width={meet.width} height={meet.height} />
     </div>
     <div class="story">
@@ -35,20 +46,7 @@ const { copy } = Astro.props;
   </div>
 </section>
 <SuccessStories copy={copy} />
-<section class="faq" id="faq" aria-labelledby="faq-heading">
-  <div class="label index-rule"><span>( 05 )</span><span>{copy.faq}</span></div>
-  <div class="answers">
-    <h2 id="faq-heading" lang="en">FAQ.</h2>
-    <div>
-      {copy.questions.map((item, i) => (
-        <details class="question">
-          <summary><span class="number">0{i+1}</span>{item.title}<span class="sign" aria-hidden="true"></span></summary>
-          <div class="course-body"><p>{item.detail}</p></div>
-        </details>
-      ))}
-    </div>
-  </div>
-</section>
+<Questions home label={copy.faq} questions={copy.questions} />
 <style>
   .about { color: white; background: var(--about-blue); }
   .about-frame, .approach {
@@ -66,16 +64,22 @@ const { copy } = Astro.props;
     .about::after { content: ''; display: block; height: 22svh; }
   }
   .portrait {
+    --glow: color-mix(in srgb, var(--sky) 55%, transparent);
     position: absolute; inset: 0; z-index: -1; overflow: clip;
+    background:
+      radial-gradient(ellipse 55% 32% at 100% 100%, var(--glow), transparent),
+      linear-gradient(90deg, var(--glow), transparent 55%);
   }
-  .portrait img { width: 100%; height: 100%; object-fit: cover; object-position: 42% 33%; }
-  :global([data-theme="dark"]) .portrait img { filter: brightness(.66) saturate(.76); }
+  .portrait img {
+    width: 100%; height: 100%; object-fit: cover; object-position: 42% 33%;
+    filter: url(#portrait-sky);
+  }
+  :global([data-theme="dark"]) .portrait { --glow: color-mix(in srgb, var(--sky) 20%, transparent); }
+  :global([data-theme="dark"]) .portrait img { filter: url(#portrait-sky) brightness(.66) saturate(.76); }
   .story { margin-left: auto; width: 43%; }
   .story h2 { margin-block: .48em .3em; }
   .story p { max-width: 36em; font-size: clamp(17px,1.4vw,30px); line-height: 1.48; font-weight: 490; }
-  .approach {
-    --line: #f5f4e952; background: var(--pine); color: #f5f4e9; padding-block: var(--section);
-  }
+  .approach { background: var(--teaching-blue); padding-block: var(--section); }
   /* The page supplies a single animated colour underneath both sections. */
   :global(main[data-scene]) :is(.about, .approach) { background: transparent; }
   :global(main[data-scene]) .about { color: inherit; }
@@ -83,30 +87,20 @@ const { copy } = Astro.props;
     /* Soften only the edges of the rectangular photograph. */
     mask-image: linear-gradient(transparent, black 10%, black 84%, transparent);
   }
-  .principles, .answers {
+  .principles {
     display: grid; grid-template-columns: 47% auto; margin-top: clamp(35px,3.3vw,86px);
   }
-  .principles h2, .answers h2 { font-size: clamp(76px,9.1vw,210px); line-height: .91; }
+  .principles h2 { font-size: clamp(76px,9.1vw,210px); line-height: .91; }
   .principles h2:lang(zh) { font-size: 8vw; line-height: 1.08; }
-  ol { list-style: none; padding: 0; }
-  li { display: grid; grid-template-columns: 8% 8% 1fr; padding-block: 1.9vw; }
-  li:first-child { padding-top: 0; }
-  li + li { border-top: 1px solid var(--line); }
-  li .number { color: #d4dbcf; margin-top: .25em; }
-  li :global(.star) { font-size: clamp(19px,2vw,46px); color: var(--lime); }
-  h3 { font-size: clamp(23px,2.15vw,52px); margin-bottom: .27em; }
-  li p { color: #e0e6da; max-width: 46ch; }
-  .faq { padding: var(--section) var(--gutter); background: var(--paper); color: var(--ink); }
-  .answers { grid-template-columns: 38% 62%; }
-  .question { --indent: clamp(40px,4.5vw,102px); border-bottom: 1px solid var(--line); }
-  summary {
-    display: grid; grid-template-columns: var(--indent) 1fr auto; align-items: center;
-    font: 620 clamp(22px,1.9vw,44px)/1.2 var(--display);
-    letter-spacing: -.035em; padding-block: clamp(20px,1.6vw,42px);
+  ol { display: grid; gap: var(--gap); list-style: none; padding: 0; }
+  li {
+    display: grid; grid-template-columns: 8% 8% 1fr; padding: clamp(22px, 2.25vw, 42px);
+    background: var(--panel); color: var(--ink); border-radius: var(--radius); box-shadow: var(--card-shadow);
   }
-  summary:lang(zh) { line-height: 1.45; }
-  .sign { margin-left: 1em; }
-  .question p { color: var(--secondary); padding: 0 6% 1.65em var(--indent); }
+  li .number { color: var(--secondary); margin-top: .25em; }
+  li :global(.star) { font-size: clamp(19px,2vw,46px); color: var(--accent); }
+  h3 { font-size: clamp(23px,2.15vw,52px); margin-bottom: .27em; }
+  li p { color: var(--secondary); max-width: 46ch; }
   @media (max-width: 760px), (max-aspect-ratio: 6/5) {
     .about-frame { padding: 0; grid-template-rows: 1fr auto; }
     .story { margin: 0; width: 100%; padding: var(--section) var(--gutter) 32px; }
@@ -117,14 +111,10 @@ const { copy } = Astro.props;
     .portrait img { object-position: left center; }
   }
   @media (max-width: 760px) {
-    .principles, .answers { grid-template-columns: 1fr; gap: 36px; }
-    .principles h2, .answers h2, .principles h2:lang(zh) { font-size: clamp(56px,14vw,94px); }
+    .principles { grid-template-columns: 1fr; gap: 36px; }
+    .principles h2, .principles h2:lang(zh) { font-size: clamp(56px,14vw,94px); }
     .principles h2 br { display: none; }
     .principles h2:lang(en) br { display: block; }
-    li { grid-template-columns: 32px 32px 1fr; padding: 22px 0; }
-    li:last-child { padding-bottom: 0; }
-    .question { --indent: 31px; }
-    summary { font-size: 20px; }
-    .sign { margin-left: .65em; }
+    li { grid-template-columns: 30px 28px 1fr; padding: 20px 16px; }
   }
 </style>

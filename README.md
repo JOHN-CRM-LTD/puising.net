@@ -1,6 +1,6 @@
 # 培升 Puising
 
-The [Puising website](https://edu.puising.net) is a static Astro site for IB and A-Level tuition, Hong Kong secondary school admissions, business courses for adults, and university admissions in Hong Kong and overseas. It includes a demo enquiry editor. It has no database or form submission endpoint.
+The [Puising website](https://edu.puising.net) is a static Astro site for Hong Kong admissions, IB and A-Level tutoring, and practical AI education. The demo enquiry editor runs in the browser. There is no database or form submission endpoint.
 
 ## Deploy to GitHub Pages
 
@@ -20,7 +20,19 @@ Use Node.js 24 LTS and npm. Run `npm ci`, then `npm run dev`. Astro prints the l
 | `/en/` | English | [en.json](src/content/en.json) |
 | `/zh-hans/` | Simplified Chinese | [zh-Hans.json](src/content/zh-Hans.json) |
 
-Keep all five programmes in the same order across translations, the photos in [Programmes.astro](src/components/Programmes.astro) and the enquiry templates. [Hero.astro](src/components/Hero.astro) features the three programmes with a `tag`, `highlight` and `caption` in its shortcuts and highlights.
+Each language has a homepage and three programme pages. Append the following paths to the language route.
+
+| Path | Guide |
+| --- | --- |
+| `admissions/` | Compare secondary entry and transfers, undergraduate admissions and master's admissions for students from mainland China. |
+| `tutoring/` | Compare IB and A-Level revision plans and follow a worked example. |
+| `ai-education/` | Explore projects for students, working adults and corporate teams. |
+
+[site.ts](src/site.ts) defines the order, routes and enquiry topics. Each language uses the same programme keys for its homepage cards, detail pages and enquiry drafts. [Programme images](src/programmeImages.ts) use those keys too. Keep the names, messages and options together in the translations.
+
+The admissions guide keeps the selected route when a visitor switches languages. Share `/en/admissions/?route=compare#guide` to open the comparison directly. The other route values are `secondary`, `undergraduate` and `masters`. The URL carries only the route choice. Draft text stays in the browser.
+
+[Source links](src/components/Source.astro) accompany the statistics. The DotAI project and the two published studies describe external groups. The writing-time chart uses the group without ChatGPT as the 100% baseline. Keep those attributions and populations visible in each language.
 
 [UniversityMarquee.astro](src/components/UniversityMarquee.astro) shows the [eight UGC-funded universities](https://www.ugc.edu.hk/eng/ugc/site/fund_inst.html) with the lettering built into each logo. CityU uses its standalone mark. The `universities` keys match the [SVG symbol IDs](src/assets/universities.svg) and supply full names in the selected language for screen readers. The row uses one colour per theme and becomes a static grid with reduced motion.
 
@@ -34,14 +46,14 @@ Without `PUBLIC_CONTACT_URL`, the separate enquiry buttons open an editable draf
 
 Before publishing, confirm the copy with Puising, especially the subjects, supported year groups, university destinations, one-to-one format, languages, workshop schedule and master’s support. The photographs are generated illustrations of the services. They do not depict actual students or staff.
 
-Set `PUBLIC_CONTACT_URL` to an approved public HTTPS, `mailto:` or `tel:` link at build time. This replaces the demo editor with one outbound contact link. Restart the dev server after changing a local `.env` file. The [publication checks](src/site.ts) validate the link format and check for missing or inconsistent translations. They do not verify the business details.
+Set `PUBLIC_CONTACT_URL` to an approved public HTTPS, `mailto:` or `tel:` link at build time. This replaces the editor with a suggested question and one outbound contact link. The visitor chooses what to share. Changing topics leaves the destination unchanged. Restart the dev server after changing a local `.env` file. The [publication checks](src/site.ts) validate the link format and check for missing or inconsistent translations. They do not verify the business details.
 
 ## Verification
 
 | Command | Purpose |
 | --- | --- |
 | `npm run check` | Check Astro and TypeScript. |
-| `npm run build` | Generate all three routes under `dist/`. |
+| `npm run build` | Generate all 12 localised pages and the sitemap under `dist/`. |
 | `npm run preview` | Serve the most recent build locally. |
 | `npx playwright install chromium webkit` | Install the two browser engines for tests. |
 | `npm test` | Build and test the demo on port 4620 without a configured contact URL. Includes mobile, keyboard, language, enquiry, motion and axe checks. |
@@ -51,4 +63,4 @@ Set `PUBLIC_CONTACT_URL` to an approved public HTTPS, `mailto:` or `tel:` link a
 
 Latin headings prefer a locally installed Neue Haas Display and fall back to bundled Inter. Chinese headings use Noto Serif TC or SC. Body text uses Inter and Noto Sans TC or SC. The build subsets the Chinese fonts from the translations. Keep new heading fields in [the font route](src/pages/fonts/[face].woff2.js) so their glyphs are included.
 
-The opening plays once per tab and skips direct section links, reduced motion and data saver mode. Native disclosures remain usable without JavaScript. [Motion](src/scripts/motion.ts) adds scrolling reveals and coordinates the programme photos and disclosures. [Navigation](src/scripts/navigation.ts) preserves the reading section when switching languages.
+The homepage opening plays once per tab and skips direct section links, reduced motion and data saver mode. All three admissions routes and native disclosures remain readable without JavaScript. [Motion](src/scripts/motion.ts) animates section headings and FAQs. [Navigation](src/scripts/navigation.ts) preserves the programme and reading section when switching languages.

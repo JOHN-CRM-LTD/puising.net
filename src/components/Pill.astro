@@ -5,9 +5,10 @@ interface Props {
   direction?: 'down' | 'out';
   class?: string;
   course?: number;
+  label?: string;
 }
-const { href, direction, class: style, course } = Astro.props;
+const { href, direction, class: style, course, label } = Astro.props;
 ---
-<a class:list={['pill', style]} href={href} data-enquiry={course} tabindex="0">
+<a class:list={['pill', style]} href={href} data-enquiry={course} aria-label={label} tabindex="0">
   <slot /><span class="disc"><Arrow direction={direction} /></span>
 </a>

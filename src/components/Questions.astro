@@ -1,0 +1,46 @@
+---
+import type { Copy } from '../site';
+interface Props { label: string; questions: Copy['questions']; home?: boolean }
+const { label, questions, home } = Astro.props;
+---
+<section class="faq" id="faq" aria-labelledby="faq-heading">
+  {home && <div class="label index-rule"><span>( 05 )</span><span>{label}</span></div>}
+  <div class="answers">
+    <h2 id="faq-heading">{label === 'FAQ' ? 'FAQ.' : label}</h2>
+    <div>
+      {questions.map((item, i) => (
+        <details class="question">
+          <summary><span class="number">0{i+1}</span>{item.title}<span class="sign" aria-hidden="true"></span></summary>
+          <div class="course-body"><p>{item.detail}</p></div>
+        </details>
+      ))}
+    </div>
+  </div>
+</section>
+<style>
+  .faq { padding: var(--section) var(--gutter); background: var(--paper); color: var(--ink); }
+  .answers { display: grid; grid-template-columns: 38% 62%; }
+  .index-rule + .answers { margin-top: clamp(35px,3.3vw,86px); }
+  h2 { font-size: clamp(64px,8vw,180px); line-height: .97; }
+  h2:lang(zh) { font-size: clamp(40px,5.7vw,120px); }
+  .question {
+    --indent: clamp(40px,4.5vw,102px); border-radius: var(--radius);
+    background: var(--hover); padding-inline: clamp(18px,2.3vw,52px);
+  }
+  :global([data-programme]) .question { background: var(--panel); box-shadow: var(--card-shadow); }
+  .question + .question { margin-top: var(--gap); }
+  summary {
+    display: grid; grid-template-columns: var(--indent) 1fr auto; align-items: center;
+    font: 620 clamp(22px,1.9vw,44px)/1.2 var(--display);
+    letter-spacing: -.035em; padding-block: clamp(20px,1.6vw,42px);
+  }
+  summary:lang(zh) { line-height: 1.45; letter-spacing: 0; }
+  .sign { margin-left: 1em; }
+  .question p { color: var(--secondary); padding: 0 6% 1.65em var(--indent); }
+  @media (max-width: 760px) {
+    .answers { grid-template-columns: 1fr; gap: 28px; }
+    .question { --indent: 31px; }
+    summary { font-size: 19px; }
+    .sign { margin-left: .65em; }
+  }
+</style>

@@ -2,9 +2,9 @@ import { expect, test, type Page } from './site';
 import AxeBuilder from '@axe-core/playwright';
 
 const languages = [
-  ['/', 'zh-Hant', '每一堂課，都讓你走得更遠。'],
-  ['/en/', 'en', 'Go further, one lesson at a time.'],
-  ['/zh-hans/', 'zh-Hans', '每一节课，都让你走得更远。'],
+  ['/', 'zh-Hant', '來港升學，從這裡開始。'],
+  ['/en/', 'en', 'Study in Hong Kong.'],
+  ['/zh-hans/', 'zh-Hans', '赴港升学，从这里开始。'],
 ] as const;
 
 async function checkAccessibility(page: Page) {
@@ -39,8 +39,8 @@ test('localised metadata, language alternates and preview safeguards', async ({ 
       await expect(page.locator('link[hreflang="' + alternate + '"]')).toHaveAttribute('href', 'https://edu.puising.net' + target);
     }
     await expect(page.locator('main')).not.toContainText('[');
-    await expect(page.locator('.course')).toHaveCount(5);
-    await expect(page.locator('.gallery img')).toHaveCount(5);
+    await expect(page.locator('.course')).toHaveCount(3);
+    await expect(page.locator('.course img')).toHaveCount(3);
     await expect(page.locator('.subjects a')).toHaveCount(3);
     await expect(page.locator('.highlights li')).toHaveCount(3);
     await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', /campaign.*webp/);
@@ -84,13 +84,13 @@ test('desktop keyboard navigation, programme details, enquiries and back to top'
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(/#programmes$/);
   const course = page.locator('.course').first();
-  const summary = course.locator('summary');
-  await summary.focus();
-  await page.keyboard.press('Space');
-  await expect(course.locator('.course-info')).toBeHidden();
+  await course.focus();
   await page.keyboard.press('Enter');
-  await expect(course.locator('.course-info')).toBeVisible();
-  await course.locator('a').click();
+  await expect(page).toHaveURL('/admissions/');
+  await page.locator('.routes button').nth(2).press('Space');
+  await expect(page.locator('#route-2')).toBeVisible();
+  await page.locator('#route-2 .pill').press('Enter');
+  await expect(page.locator('textarea')).toHaveValue(/碩士/);
   await expect(page.locator('.contact')).toBeInViewport();
   await page.locator('.bottom a').last().click();
   await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
@@ -189,9 +189,9 @@ test('no overflow or missing artwork across breakpoints and languages', async ({
   expect(failures).toEqual([]);
 });
 
-test('WCAG scan of desktop, expanded programme and mobile navigation', async ({ page }) => {
+test('WCAG scan of programme cards, expanded FAQ and mobile navigation', async ({ page }) => {
   await page.goto('/');
-  await page.locator('.course summary').nth(1).click();
+  await page.locator('.question summary').nth(1).click();
   await checkAccessibility(page);
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/en/');
@@ -216,22 +216,21 @@ test.describe('touch navigation', () => {
     await trigger.tap();
     await page.locator('.drawer a[href="#programmes"]').tap();
     await expect(page.locator('.drawer')).toBeHidden();
-    const row = page.locator('.course').nth(1);
-    await row.locator('summary').tap();
-    await expect(row.locator('.course-info')).toBeVisible();
-    await row.locator('a').tap();
+    await page.locator('.course').nth(2).tap();
+    await expect(page).toHaveURL('/zh-hans/ai-education/');
+    await page.locator('#guide article .pill').first().tap();
     await expect(page.locator('#contact-name')).toBeInViewport();
     await page.getByRole('combobox').tap();
     await page.getByRole('option').last().tap();
-    await expect(page.locator('textarea')).toHaveValue(/海外/);
+    await expect(page.locator('textarea')).toHaveValue(/企业 AI/);
     await page.getByRole('switch').tap();
     await expect(page.getByRole('switch')).toBeChecked();
     await page.locator('.bottom a').last().tap();
-    await expect(page.locator('.explore')).toBeInViewport();
+    await expect(page.locator('.programme-hero h1')).toBeInViewport();
   });
 });
 
-test('course shortcuts select matching photos, descriptions and editable enquiry drafts', async ({ page }) => {
+test('homepage enquiries preserve independent, editable drafts for all three programmes', async ({ page }) => {
   await page.goto('/en/');
   const errors: string[] = [];
   page.on('pageerror', err => errors.push(err.message));
@@ -240,16 +239,11 @@ test('course shortcuts select matching photos, descriptions and editable enquiry
       writeText: async (text: string) => { document.body.dataset.copied = text; }
     } });
   });
-  const subjects = ['IB', 'mainland China', 'business'];
+  const subjects = ['Hong Kong', 'IB', 'AI'];
+  await page.locator('.enquire').click();
   for (const [index, subject] of subjects.entries()) {
-    await page.locator('.subjects a').nth(index).click();
-    await expect(page.locator('#programme-heading')).toBeInViewport();
-    await expect(page.locator('.course[open]')).toHaveCount(1);
-    await expect(page.locator('.gallery img').nth(index)).toHaveClass('active');
-    const course = page.locator('.course').nth(index);
-    await expect(course.locator('.course-info')).toBeVisible();
-    await expect(course).toContainText(subject);
-    await course.locator('a').click();
+    await page.getByRole('combobox').click();
+    await page.getByRole('option').nth(index).click();
     const message = page.locator('.draft textarea');
     await expect(message).toBeInViewport();
     await expect(message).toHaveValue(new RegExp(subject));
@@ -257,33 +251,28 @@ test('course shortcuts select matching photos, descriptions and editable enquiry
     await page.getByRole('button', { name: 'Copy message' }).click();
     await expect(page.locator('[role=status]')).toHaveText('Message copied');
     await expect(page.locator('body')).toHaveAttribute('data-copied', 'Please tell me about ' + subject);
-    await page.locator('.bottom a').last().click();
   }
-  await page.locator('.enquire').click();
   await page.getByRole('combobox').click();
   await page.getByRole('option').nth(1).click();
-  await expect(page.locator('.draft textarea')).toHaveValue('Please tell me about mainland China');
+  await expect(page.locator('.draft textarea')).toHaveValue('Please tell me about IB');
   await expect(page.locator('[role=status]')).toBeEmpty();
   await page.locator('.planner summary').click();
   await expect(page.locator('.draft')).toBeHidden();
   expect(errors).toEqual([]);
 });
 
-test('university admissions open the matching photo and enquiry in each language', async ({ page }) => {
+test('programme cards, hero shortcuts and photos agree across languages', async ({ page }) => {
   for (const [path] of languages) {
     await page.goto(path + '#programmes');
-    for (const [index, photo, subject] of [
-      [3, 'hk-universities', /HKU|港大/],
-      [4, 'study-abroad', /overseas|海外/i],
+    for (const [index, slug, photo] of [
+      [0, 'admissions', 'admissions'],
+      [1, 'tutoring', 'tutorial'],
+      [2, 'ai-education', 'ai-classroom'],
     ] as const) {
-      const row = page.locator('.course').nth(index);
-      await row.locator('summary').click();
-      await expect(page.locator('.course[open]')).toHaveCount(1);
-      await expect(row.locator('.course-info')).toBeVisible();
-      await expect(page.locator('.gallery img.active')).toHaveAttribute('src', new RegExp(photo));
-      await row.locator('a').click();
-      await expect(page.locator('#programme-name')).toHaveText(await row.locator('.display').innerText());
-      await expect(page.locator('.draft textarea')).toHaveValue(subject);
+      const card = page.locator('.course').nth(index);
+      await expect(card).toHaveAttribute('href', path + slug + '/');
+      await expect(card.locator('img')).toHaveAttribute('src', new RegExp(photo));
+      await expect(page.locator('.subjects a').nth(index)).toHaveAttribute('href', path + slug + '/');
     }
   }
 });
@@ -323,9 +312,9 @@ test('programme choices support keyboard, cancellation and a growing borderless 
   await expect(message).toHaveValue(text);
   await trigger.press('End');
   await trigger.press('Enter');
-  await expect(message).toHaveValue(/overseas/);
+  await expect(message).toHaveValue(/AI/);
   await trigger.click();
-  await expect(page.getByRole('option', { selected: true })).toContainText('Overseas');
+  await expect(page.getByRole('option', { selected: true })).toContainText('AI education');
   await page.locator('.draft h3').click();
   await expect(trigger).toHaveAttribute('aria-expanded', 'false');
   await trigger.press('Home');
@@ -412,8 +401,8 @@ test('university logos carry their own lettering and have localised accessible n
     }
     const hero = (await page.locator('.hero').boundingBox())!;
     const row = (await ticker.locator('.track').boundingBox())!;
-    const divider = (await page.locator('#programmes .index-rule').boundingBox())!;
-    expect(row.y - (hero.y + hero.height)).toBeCloseTo(divider.y - (row.y + row.height), 0);
+    const label = (await page.locator('#programmes .index-rule').boundingBox())!;
+    expect(row.y - (hero.y + hero.height)).toBeCloseTo(label.y - (row.y + row.height), 0);
   }
 
   await page.emulateMedia({ reducedMotion: 'no-preference' });
@@ -438,8 +427,11 @@ test('navigation and disclosures work without JavaScript', async ({ browser }) =
   await expect(page.locator('.sky img')).toBeVisible();
   await page.locator('.explore').click();
   const course = page.locator('.course').nth(1);
-  await course.locator('summary').click();
-  await course.locator('a').click();
+  await course.click();
+  await expect(page).toHaveURL('/tutoring/');
+  await page.locator('.question summary').first().click();
+  await expect(page.locator('.question p').first()).toBeVisible();
+  await page.locator('.enquire').click();
   await expect(page.locator('.contact')).toBeInViewport();
   await page.locator('.planner summary').click();
   await expect(page.locator('textarea')).toBeVisible();
@@ -455,15 +447,15 @@ test('the opening plays once and animated disclosures settle after rapid input',
   await expect(page.locator('.opening')).toBeHidden();
   await page.locator('.explore').click();
   await expect(page.locator('#programme-heading')).toBeInViewport();
-  const course = page.locator('.course').nth(2);
+  const course = page.locator('.question').nth(2);
   const summary = course.locator('summary');
   await summary.focus();
   for (let i = 0; i < 3; i++) await page.keyboard.press('Enter');
-  await expect(course.locator('.course-info')).toBeVisible();
-  await expect(page.locator('.course[open]')).toHaveCount(1);
+  await expect(course.locator('p')).toBeVisible();
+  await expect(page.locator('.question[open]')).toHaveCount(1);
   await expect(course.locator('.course-body')).not.toHaveAttribute('inert');
   await summary.click();
-  await expect(course.locator('.course-info')).toBeHidden();
+  await expect(course.locator('p')).toBeHidden();
   await page.locator('.enquire').click();
   await expect(page.locator('#contact-name')).toBeInViewport();
 });

@@ -1,0 +1,17 @@
+---
+import Arrow from './Arrow.astro';
+const sources = {
+  ugc: ['UGC', 'https://www.ugc.edu.hk/eng/ugc/site/fund_inst.html'],
+  ib: ['IB', 'https://www.ibo.org/about-the-ib/what-it-means-to-be-an-ib-student/recognizing-student-achievement/about-assessment/dp-passing-criteria/'],
+  cambridge: ['Cambridge International', 'https://www.cambridgeinternational.org/Images/707355-international-admissions-officer-s-toolkit.pdf#page=4'],
+  dotai: ['DotAI', 'https://dotai.hk/blog/client-cases/ai-empowers-hkfyg-students-mental-health-chatbot'],
+  science: ['Science, 2023', 'https://www.science.org/doi/10.1126/science.adh2586'],
+  qje: ['The Quarterly Journal of Economics', 'https://academic.oup.com/qje/article/140/2/889/7990658'],
+};
+interface Props { label: string; citation: keyof typeof sources }
+const { label, citation } = Astro.props;
+const [name, href] = sources[citation];
+---
+<a class="source" href={href} target="_blank" rel="noopener noreferrer" tabindex="0">
+  <span>{label} · {name}</span><Arrow />
+</a>

@@ -19,15 +19,16 @@ function animateScenes() {
   const scene = { progress: position() };
   function paint() {
     const p = scene.progress;
-    const blue = ease(clamp(p / .55));
-    const green = ease(clamp((p - 1.06) / .92));
-    main.style.backgroundColor = green > 0
-      ? `color-mix(in srgb, var(--about-blue), var(--pine) ${green * 100}%)`
-      : `color-mix(in srgb, var(--paper), var(--about-blue) ${blue * 100}%)`;
-    // Switch to white when the blue mix is dark enough for the smaller labels.
-    const tone = blue >= .68 ? 'deep' : blue > .24 ? 'tint' : 'paper';
+    const aboutMix = ease(clamp(p / .55));
+    const teachingMix = ease(clamp((p - 1.06) / .92));
+    main.style.backgroundColor = teachingMix > 0
+      ? `color-mix(in srgb, var(--about-blue), var(--teaching-blue) ${teachingMix * 100}%)`
+      : `color-mix(in srgb, var(--paper), var(--about-blue) ${aboutMix * 100}%)`;
+    // The two light-mode blends cross 0.18 relative luminance at these points.
+    const deep = aboutMix >= .927 && teachingMix < .092;
+    const tone = deep ? 'deep' : aboutMix > .13 && teachingMix < .86 ? 'tint' : 'paper';
     if (main.dataset.scene !== tone) main.dataset.scene = tone;
-    portrait.style.opacity = String(ease(clamp((p - .33) / .44)) * (1 - green));
+    portrait.style.opacity = String(ease(clamp((p - .33) / .44)) * (1 - teachingMix));
   }
 
   // Ease discrete wheel ticks without changing native scrolling or anchor jumps.
@@ -56,7 +57,7 @@ function animateScenes() {
 }
 
 const motion = gsap.matchMedia();
-motion.add('(prefers-reduced-motion: no-preference)', animateScenes);
+if (document.querySelector('#about')) motion.add('(prefers-reduced-motion: no-preference)', animateScenes);
 motion.add('(prefers-reduced-motion: no-preference)', context => {
   const observer = new IntersectionObserver(entries => {
     for (const entry of entries) {
@@ -80,11 +81,8 @@ motion.add('(prefers-reduced-motion: no-preference)', context => {
 });
 
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
-const courses = Array.from(document.querySelectorAll<HTMLDetailsElement>('.course'));
-const photos = document.querySelectorAll('.gallery img');
-
 // Keep the native disclosure and keyboard behaviour when motion or JS is disabled.
-function change(detail: HTMLDetailsElement, open: boolean, animate = true) {
+function change(detail: HTMLDetailsElement, open: boolean) {
   const body = detail.querySelector<HTMLElement>('.course-body')!;
   const height = detail.open ? body.getBoundingClientRect().height : 0;
   gsap.killTweensOf(body);
@@ -93,7 +91,7 @@ function change(detail: HTMLDetailsElement, open: boolean, animate = true) {
     body.inert = false;
     body.style.removeProperty('height');
   }
-  if (!animate || reduced.matches) return finish();
+  if (reduced.matches) return finish();
   detail.open = true;
   body.inert = !open;
   gsap.fromTo(body, { height }, {
@@ -102,22 +100,10 @@ function change(detail: HTMLDetailsElement, open: boolean, animate = true) {
   });
 }
 
-function showCourse(index: number, animate: boolean) {
-  courses.forEach((course,i) => {
-    if (index === i || course.open) change(course, i === index, animate);
-    photos[i].classList.toggle('active', i === index);
-  });
-}
-
-for (const link of document.querySelectorAll<HTMLAnchorElement>('[data-course]')) {
-  link.addEventListener('click', () => showCourse(Number(link.dataset.course), false));
-}
-for (const detail of document.querySelectorAll<HTMLDetailsElement>('.course, .question')) {
+for (const detail of document.querySelectorAll<HTMLDetailsElement>('.question')) {
   detail.querySelector('summary')!.addEventListener('click', event => {
     event.preventDefault();
-    const index = courses.indexOf(detail);
     const opening = !detail.open || detail.querySelector<HTMLElement>('.course-body')!.inert;
-    if (opening && index >= 0) showCourse(index, true);
-    else change(detail, opening);
+    change(detail, opening);
   });
 }

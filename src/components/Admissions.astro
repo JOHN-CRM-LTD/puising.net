@@ -1,0 +1,175 @@
+---
+import type { Copy } from '../site';
+import campuses from '../assets/hk-universities.webp';
+import Arrow from './Arrow.astro';
+import SectionTitle from './SectionTitle.astro';
+import Pill from './Pill.astro';
+import Source from './Source.astro';
+import UniversityMarquee from './UniversityMarquee.astro';
+interface Props { copy: Copy }
+const { copy } = Astro.props;
+const t = copy.courses.admissions;
+---
+<section class="block admissions" id="guide" aria-label={t.name}>
+  <SectionTitle label={t.name} title={t.guide} english={copy.short === 'EN'} />
+  <div class="routes" role="group" aria-label={t.name} hidden>
+    {t.options.map((route,i) => (
+      <button type="button" aria-pressed={i === 0 ? 'true' : 'false'} aria-controls={'route-' + i}>{route.name}</button>
+    ))}
+    <button type="button" aria-pressed="false" aria-controls="compare">
+      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.45">
+        <rect x="1.5" y="2.5" width="15" height="13" rx="2"/><path d="M6.5 3v12m5-12v12"/>
+      </svg>{t.compare}
+    </button>
+  </div>
+  <div aria-live="polite" aria-atomic="true">
+    {t.options.map((route,i) => (
+      <div class="route" id={'route-' + i} role="group" aria-label={route.name}>
+        <h3 class="fallback">{route.name}</h3>
+        <ol class="tiles">
+          {[route.stage, route.bring, route.focus].map((text,j) => (
+            <li class="tile">
+              <span class="point" aria-hidden="true">0{j+1}</span>
+              <h3>{t.steps[j]}</h3>
+              <p>{text}</p>
+            </li>
+          ))}
+        </ol>
+        <div class="ask">
+          <div>
+            <strong>{t.first}</strong>
+            <p>{copy.short === 'EN' ? '“' + route.example + '”' : '「' + route.example + '」'}</p>
+          </div>
+          <Pill href="#enquire" course={i} label={t.ask + ' · ' + route.name}>{t.ask}</Pill>
+        </div>
+      </div>
+    ))}
+    <div class="tiles" id="compare" hidden>
+      {t.options.map((route,i) => (
+        <div class="tile option">
+          <h3><button type="button" aria-controls={'route-' + i}>
+            <span class="point"><Arrow /></span>{route.name}
+          </button></h3>
+          <p><strong>{t.steps[1]}</strong>{route.bring}</p>
+          <p><strong>{t.steps[2]}</strong>{route.focus}</p>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+<section class="block" id="universities">
+  <div class="spotlight">
+    <img src={campuses.src} width={campuses.width} height={campuses.height} alt="" loading="lazy" />
+    <div>
+      <h2><span class="metric">8</span>{t.universityTitle}</h2>
+      <p>{t.universityDetail}</p>
+      <Source label={copy.source} citation="ugc" />
+    </div>
+  </div>
+  <UniversityMarquee names={copy.universities} />
+</section>
+<script>
+  const picker = document.querySelector<HTMLElement>('.routes')!;
+  const switches = [...picker.querySelectorAll('button')];
+  const views = switches.map(control => document.getElementById(control.getAttribute('aria-controls')!)!);
+  const headerEnquiry = document.querySelector<HTMLAnchorElement>('.masthead .enquire')!;
+  const languages = document.querySelectorAll<HTMLAnchorElement>('a[hreflang]');
+  const routes = ['secondary', 'undergraduate', 'masters', 'compare'];
+  function currentRoute() {
+    const route = new URLSearchParams(location.search).get('route');
+    return Math.max(0, routes.indexOf(route ?? 'secondary'));
+  }
+  function showRoute(index: number, updateUrl = true) {
+    switches.forEach((control,i) => {
+      control.setAttribute('aria-pressed', String(index === i));
+      views[i].hidden = index !== i;
+    });
+    if (views[index].id !== 'compare') headerEnquiry.dataset.enquiry = String(index);
+    // A family can share the comparison or switch language without losing their choice.
+    for (const link of languages) link.search = index ? '?route=' + routes[index] : '';
+    if (updateUrl) {
+      const url = new URL(location.href);
+      if (index) url.searchParams.set('route', routes[index]);
+      else url.searchParams.delete('route');
+      url.hash = 'guide';
+      history.replaceState(history.state, '', url);
+    }
+  }
+  switches.forEach((button,i) => button.addEventListener('click', () => showRoute(i)));
+  document.querySelectorAll<HTMLButtonElement>('#compare button').forEach((button,i) => {
+    button.addEventListener('click', () => {
+      showRoute(i);
+      switches[i].focus({ preventScroll: true });
+      if (picker.getBoundingClientRect().top < document.querySelector('header')!.offsetHeight) {
+        picker.scrollIntoView({ block: 'start' });
+      }
+    });
+  });
+  window.addEventListener('popstate', () => showRoute(currentRoute(), false));
+  showRoute(currentRoute(), false);
+  picker.hidden = false;
+</script>
+<style>
+  .admissions [hidden], .routes:not([hidden]) + div .fallback { display: none; }
+  .fallback { font-size: 1.4em; margin-block: 1.5em .6em; }
+  .routes {
+    display: flex; flex-wrap: wrap; gap: clamp(7px,1vw,18px);
+    max-width: 1080px; margin-bottom: clamp(20px,2.6vw,44px); scroll-margin-top: 12px;
+  }
+  .routes button {
+    flex: 1 1 auto; min-height: 48px; display: flex; gap: .5em; align-items: center; justify-content: center;
+    padding: .78em 1.35em; font-weight: 550; border-radius: 100px;
+    background: var(--panel); box-shadow: var(--card-shadow); line-height: 1.25;
+    transition: background-color .22s, color .22s;
+  }
+  .routes button:last-child { color: var(--accent); }
+  .routes button:hover { background: var(--hover); }
+  .routes button[aria-pressed="true"] { background: var(--ink); color: var(--paper); font-weight: 650; }
+  .route ol { padding: 0; list-style: none; }
+  .ask {
+    background: var(--footer); margin-top: var(--gap); display: flex; align-items: center;
+    justify-content: space-between; gap: var(--padding); padding: var(--padding); border-radius: var(--radius);
+  }
+  .ask p { margin-top: .5em; font-size: clamp(19px,1.9vw,38px); max-width: 58ch; color: var(--ink); line-height: 1.4; }
+  .ask :global(.pill) { flex: none; }
+  .ask strong, .option strong { font: 620 clamp(14px,1.1vw,22px)/1.4 var(--sans); }
+  .option { position: relative; display: grid; grid-template-rows: subgrid; grid-row: span 3; transition: translate .3s var(--ease); }
+  .option h3 { margin: 0; }
+  .option button { text-align: left; display: flex; flex-direction: column; align-items: start; gap: .8em; letter-spacing: inherit; }
+  .option button::after { content: ''; position: absolute; inset: 0; border-radius: var(--radius); }
+  .option:is(:focus-within,:hover) .point { color: var(--paper); background: var(--ink); }
+  .option strong { display: block; color: var(--accent); margin-bottom: .3em; }
+  @media (prefers-reduced-motion: no-preference) {
+    #universities :global(.logos) { min-width: min(92vw, 1800px - 2 * var(--gutter)); }
+    .option:hover { translate: 0 -4px; }
+    .tile, .ask { animation: rise .32s var(--ease) backwards; }
+    .tile:nth-child(2) { animation-delay: .035s; }
+    .tile:nth-child(3) { animation-delay: .07s; }
+    .ask { animation-delay: .09s; }
+    @keyframes rise { from { opacity: 0; translate: 0 7px; } }
+  }
+  @media (max-width: 960px) {
+    .ask { align-items: start; flex-direction: column; gap: 18px; }
+  }
+  @media (min-width: 651px) and (max-width: 960px) {
+    #guide .tiles { grid-template-columns: repeat(3,minmax(0,1fr)); }
+    #guide :global(h2) { font-size: min(5.7vw,46px); }
+    .routes button { padding: 8px 10px; min-height: 44px; font-size: clamp(13px,2vw,15px); }
+    #guide .tile { padding: min(2.5vw,22px); }
+    #guide .tile h3 { font-size: min(2.55vw,22px); }
+    #guide .tile p { font-size: clamp(14px,1.75vw,16px); line-height: 1.48; }
+    .option strong { font-size: 13px; }
+  }
+  @media (max-width: 650px) {
+    .route li { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; }
+    .route .point { grid-row: span 2; }
+    .route h3 { margin: 0; }
+    .option { display: block; grid-row: auto; }
+    .option button { flex-direction: row-reverse; align-items: center; justify-content: space-between; width: 100%; }
+    .option p { display: grid; grid-template-columns: minmax(82px,30%) 1fr; margin-top: 14px; gap: 10px; }
+    .routes { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
+    .routes button { padding: .65em .4em; font-size: clamp(13px,3.8vw,17px); }
+    .route li { column-gap: 12px; padding: 18px 15px; }
+    .route h3 { font-size: 19px; }
+  }
+</style>

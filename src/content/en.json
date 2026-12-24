@@ -1,6 +1,6 @@
 {
-  "title": "Puising 培升 | Hong Kong tuition, school admissions and business courses",
-  "description": "IB and A-Level tuition, help moving from mainland China to a Hong Kong secondary school, and business courses for adults and master’s students.",
+  "title": "Puising 培升 | Hong Kong admissions, IB & A-Level tutoring and AI education",
+  "description": "Plan a move from mainland China to a Hong Kong secondary school, undergraduate or master’s programme. Explore IB and A-Level tutoring and practical AI training.",
   "skip": "Skip to content",
   "menu": "Menu",
   "language": "Language",
@@ -12,7 +12,10 @@
   "stories": "Success Stories",
   "faq": "FAQ",
   "enquire": "Enquire now",
-  "heroTitle": ["Go further,", "one lesson", "at a time."],
+  "heroTitle": [
+    "Study in",
+    "Hong Kong."
+  ],
   "explore": "Explore programmes",
   "universities": {
     "hku": "The University of Hong Kong",
@@ -25,46 +28,220 @@
     "eduhk": "The Education University of Hong Kong"
   },
   "city": "Hong Kong",
-  "programmeTitle": "What do you want to",
-  "programmeEnd": "learn?",
-  "courses": [
-    {
+  "programmeTitle": "How can we",
+  "programmeEnd": "help?",
+  "courses": {
+    "admissions": {
+      "tag": "HK admissions",
+      "highlight": "8",
+      "caption": "HK universities",
+      "name": "Hong Kong admissions",
+      "headline": [
+        "Hong Kong",
+        "admissions."
+      ],
+      "summary": "Compare secondary schools, undergraduate degrees and master’s programmes for students coming from mainland China.",
+      "intro": "Moving from mainland China to study in Hong Kong? Compare secondary school entry and transfers, undergraduate degrees and master’s programmes. See what to prepare for each route.",
+      "message": "We’re planning to study in Hong Kong. Could you help us choose the right school or university route and decide what to prepare first?",
+      "jump": "Find your route",
+      "guide": [
+        "Explore",
+        "3 study routes."
+      ],
+      "compare": "Compare all",
+      "steps": [
+        "Where you are",
+        "What to bring",
+        "What to discuss"
+      ],
+      "first": "A first question for Puising",
+      "options": [
+        {
+          "name": "Secondary school",
+          "stage": "Starting secondary school or transferring from the mainland",
+          "bring": "A recent school report and your preferred start date",
+          "focus": "Year placement, teaching language and interviews",
+          "example": "We’re moving from Shenzhen in August. Which school year would suit our daughter, and how can she prepare for the interview?",
+          "message": "We’re moving from mainland China. Could you help us compare secondary schools, check the right entry year and prepare for transfer interviews?"
+        },
+        {
+          "name": "Undergraduate",
+          "stage": "Finishing secondary school and choosing a degree",
+          "bring": "Your subjects, results or predicted grades, and interests",
+          "focus": "Which courses fit your subjects and how to apply",
+          "example": "My son enjoys maths and economics. Which programmes at Hong Kong’s 8 UGC-funded universities should we compare?",
+          "message": "I’m applying for an undergraduate degree in Hong Kong. Could we compare suitable programmes and check the application route for my qualifications?"
+        },
+        {
+          "name": "Master’s",
+          "stage": "Finishing a degree or returning to study after work",
+          "bring": "Your university transcript and a short summary of your goals",
+          "focus": "Entry requirements, course options and application dates",
+          "example": "I studied engineering and want to move into data science. Which master’s programmes should I explore first?",
+          "message": "I’m interested in Hong Kong master’s admissions. Could we discuss how my degree and work experience fit the programmes I’m considering?"
+        }
+      ],
+      "ask": "Discuss this route",
+      "universityTitle": "universities to explore.",
+      "universityDetail": "Hong Kong has eight universities funded by the University Grants Committee. When two degrees have similar names, compare their first-year modules, teaching language and entry requirements. Which timetable suits your interests?",
+      "questions": [
+        {
+          "title": "Can we start before moving to Hong Kong?",
+          "detail": "Yes. Start with your child’s latest report and the month you expect to arrive. We can compare school years, look at the languages used in class and practise a short introduction for a school interview."
+        },
+        {
+          "title": "Does every undergraduate applicant apply the same way?",
+          "detail": "The route depends on your qualifications and the university. Tell us whether you are taking the Gaokao, IB, A-Levels or another qualification. We’ll check the relevant university instructions with you before you plan dates and supporting documents."
+        },
+        {
+          "title": "Can I change subjects for a master’s degree?",
+          "detail": "Start with the programme prerequisites. We can match them to modules on your transcript and identify any gaps to ask the department about. Each university sets its own requirements and makes the admission decision."
+        }
+      ]
+    },
+    "tutoring": {
       "tag": "IB & A-Level",
       "highlight": "1:1",
-      "caption": "Personal tuition",
-      "name": "IB & A-Level tuition",
-      "summary": "Bring a marked paper to your first lesson. Your tutor will work through the questions that cost you marks, then build a revision plan around your subjects and exam dates.",
-      "message": "I’d like to arrange IB or A-Level tuition. Could we discuss my subjects, exam dates and a first lesson?"
+      "caption": "Subject tutoring",
+      "name": "IB & A-Level tutoring",
+      "headline": [
+        "IB & A-Level",
+        "tutoring."
+      ],
+      "summary": "Use a marked paper to find the gaps, practise a tricky topic and build a revision plan around your exams.",
+      "intro": "Bring a question that cost you marks. Your tutor helps you find where the reasoning went wrong, then gives you a fresh problem to try on your own.",
+      "message": "I’d like to discuss IB or A-Level tutoring. Could you help me plan a first lesson around my subjects and exam dates?",
+      "jump": "Compare courses",
+      "guide": [
+        "What are you",
+        "studying?"
+      ],
+      "subjectPoints": "Subject points",
+      "corePoints": "Core points",
+      "outOf": "maximum IB Diploma points",
+      "typical": "subjects in a typical A-Level plan",
+      "subjects": [
+        "Maths",
+        "Physics",
+        "Chemistry"
+      ],
+      "ask": "Ask about tutoring",
+      "options": [
+        {
+          "name": "IB Diploma",
+          "description": "Six subjects can earn up to 7 points each. Theory of knowledge and the extended essay contribute up to 3 more. Start by looking at the comments on a recent SL or HL paper.",
+          "message": "I’d like IB tutoring. Can we review my subjects, SL or HL levels and a recent marked paper to plan the first lesson?"
+        },
+        {
+          "name": "Cambridge A-Level",
+          "description": "Cambridge students typically take three A-Levels. Here’s one possible combination. If maths comes first and algebra cost you marks, start with a timed set of algebra questions.",
+          "message": "I’m preparing for A-Levels. Can we review my exam board, subjects and paper dates and make a revision plan?"
+        }
+      ],
+      "lesson": [
+        "Inside a",
+        "maths lesson."
+      ],
+      "steps": [
+        {
+          "title": "Find the lost mark",
+          "detail": "A student solves x² = 25 and writes only 5. On the marked paper, the tutor asks which other number also squares to 25."
+        },
+        {
+          "title": "Test the idea",
+          "detail": "The student tries x² = 49, then substitutes both 7 and −7 to check that each answer works."
+        },
+        {
+          "title": "Check independently",
+          "detail": "Later, the student solves 2x² = 32 without a prompt. A parent can ask how they know they found every solution."
+        }
+      ],
+      "questions": [
+        {
+          "title": "Which subjects can I ask about?",
+          "detail": "Ask about maths, physics, chemistry, biology or economics. Include the subject, IB level or A-Level exam board, and the date of your next assessment so we can discuss tutor availability."
+        },
+        {
+          "title": "What should we bring to the first lesson?",
+          "detail": "A marked test with the original questions is especially useful. Bring the teacher’s comments and circle one place where the feedback is unclear. A homework question works too."
+        },
+        {
+          "title": "How can parents tell if revision is working?",
+          "detail": "Choose a similar question a few days later. Ask your child to explain each step without notes and show how they checked the answer. Compare that explanation with the original mistake."
+        }
+      ]
     },
-    {
-      "tag": "HK School Admissions",
-      "highlight": "S1–S6",
-      "caption": "HK admissions",
-      "name": "Hong Kong school admissions",
-      "summary": "Moving from mainland China? We help families compare Hong Kong secondary schools, plan applications and practise interviews. Bridging lessons give students a head start in English and Cantonese.",
-      "message": "We’re moving from mainland China to Hong Kong. Could you help us choose secondary schools and plan the transfer?"
-    },
-    {
-      "tag": "Business & Master’s",
-      "highlight": "MBA",
-      "caption": "Business studies",
-      "name": "Business & master’s courses",
-      "summary": "Explore finance, strategy and management in evening workshops for adults. Work through a business case with peers or get individual support for your MBA or master’s coursework.",
-      "message": "I’m interested in business courses or support with a master’s programme. Which options fit a working schedule?"
-    },
-    {
-      "name": "Hong Kong university admissions",
-      "summary": "Applying to HKU, CUHK or HKUST? We’ll compare your predicted grades with course requirements, check whether to apply through JUPAS or directly and practise interview questions with you.",
-      "message": "I’m considering HKU, CUHK and HKUST. Could you help me shortlist courses and check whether to apply through JUPAS or directly?"
-    },
-    {
-      "name": "Overseas university admissions",
-      "summary": "Thinking of studying in the UK, the US, Australia or Singapore? We’ll help you shortlist courses, plan around application deadlines and turn your experiences into a personal statement in your own voice.",
-      "message": "I’d like to study overseas. Could you help me compare universities, plan my applications and review my personal statement?"
+    "ai-education": {
+      "tag": "AI education",
+      "highlight": "3",
+      "caption": "AI learning paths",
+      "name": "AI education",
+      "headline": [
+        "Practical AI",
+        "education."
+      ],
+      "summary": "Turn class notes into a study tool, draft a report or build a reliable way for a team to answer customer questions.",
+      "intro": "Choose a task you already do at school or at work. Learn how to give AI a clear brief, check its sources and decide what needs a human review.",
+      "message": "I’d like to learn practical AI skills. Could you recommend a course for a student, working adult or company team?",
+      "jump": "Explore AI courses",
+      "guide": [
+        "What would you",
+        "like to make?"
+      ],
+      "ask": "Ask about this course",
+      "external": "The figures below come from a Hong Kong workshop and two published studies. Results vary by task and experience.",
+      "options": [
+        {
+          "name": "Students",
+          "title": "A study assistant",
+          "task": "Use class notes to make a short quiz. Check each answer against the original notes and flag anything the tool invented.",
+          "outcome": "prototypes built by students",
+          "evidence": "DotAI reports that 200 secondary students in Hong Kong worked in teams to build chatbots and websites.",
+          "message": "I’d like to ask about AI courses for students. Which project would suit my child’s age and experience?"
+        },
+        {
+          "name": "Working adults",
+          "title": "A meeting brief",
+          "task": "Turn sample notes into a short report. Check who agreed to each action and find any dates the draft got wrong.",
+          "outcome": "less time spent writing",
+          "evidence": "Researchers timed 453 professionals on writing tasks. The group using ChatGPT finished sooner, on average.",
+          "message": "I’d like practical AI training for work. Could we discuss a writing or research project I can practise with?"
+        },
+        {
+          "name": "Company teams",
+          "title": "A support assistant",
+          "task": "Start with approved product notes. Test a few common enquiries and teach the assistant to refer uncertain cases to a colleague.",
+          "outcome": "more issues resolved per hour",
+          "evidence": "Researchers studied 5,172 support agents. AI helped them resolve more issues on average, with gains varying by experience.",
+          "message": "I’d like to discuss corporate AI training. Could we plan a workshop around a task our team handles regularly?"
+        }
+      ],
+      "chart": [
+        "How much time",
+        "did writers save?"
+      ],
+      "chartIntro": "In a 2023 experiment, professionals drafted reports, emails and other documents. For every 10 minutes the comparison group spent writing, the group using ChatGPT spent about 6. At work, you could use that time to check the facts.",
+      "without": "Without ChatGPT",
+      "with": "With ChatGPT",
+      "baseline": "Average writing time relative to the group without ChatGPT (100%). The figures describe this experiment only.",
+      "questions": [
+        {
+          "title": "Does my child need coding experience?",
+          "detail": "A first project can start with everyday language and a set of class notes. Tell us your child’s age, interests and comfort with digital tools so we can suggest a starting point."
+        },
+        {
+          "title": "How can students use AI responsibly?",
+          "detail": "Start with the school’s rules. Use the tool to generate practice questions, check every answer against course materials and acknowledge AI assistance when required."
+        },
+        {
+          "title": "What should a company share when enquiring?",
+          "detail": "Describe the task, who handles it and what a good result looks like. Use a fictional or anonymised example. Leave customer names, private files and account details out of your enquiry."
+        }
+      ]
     }
-  ],
+  },
   "meet": "Meet Puising.",
-  "overview": "We’re a team of tutors and school advisers in Hong Kong. Tell us what’s ahead, whether it’s a first interview in Cantonese or a final paper in economics. We’ll practise it with you.",
+  "overview": "We’re Hong Kong tutors and admissions advisers. We work with mainland families on school transfers and university applications, help students prepare for IB and A-Level exams, and teach practical AI skills to students, adults and teams.",
   "teaching": "How we",
   "teachingEnd": "teach.",
   "features": [
@@ -74,7 +251,7 @@
     },
     {
       "title": "Try it for yourself.",
-      "detail": "Apply the idea to a new exam question, mock interview or business case."
+      "detail": "Test the idea in a new exam question, a practice interview or an AI project."
     },
     {
       "title": "Make feedback useful.",
@@ -85,7 +262,7 @@
     "title": "Every student",
     "lead": "takes",
     "emphasis": "a different path.",
-    "intro": "Follow four students from a question in class to a place at HKU, CUHK, HKUST or UCL. These stories are fictional and the portraits are AI-generated.",
+    "intro": "Four examples of how students might prepare for study in Hong Kong. These stories are fictional and the portraits are AI-generated.",
     "read": "Read full story",
     "example": "Sample story",
     "chan": {
@@ -117,26 +294,26 @@
     },
     "lee": {
       "school": "Hong Kong International School",
-      "title": "Lee · University College London",
-      "subject": "Economics & Business",
+      "title": "Lee · PolyU",
+      "subject": "Business studies",
       "paragraphs": [
-        "Two cafés near Lee’s home put up their prices. One still had a queue out of the door. The other lost a lot of regulars. Lee brought a question to his economics lesson. Why had the customers reacted so differently?",
-        "His tutor asked him to draw the streets around each café and mark where else someone could buy coffee. Lee used the map to explain price elasticity, then wrote about the two cafés in his university application. The following autumn, he began studying economics and business at University College London."
+        "Two cafés near Lee’s home raised their prices. One still had a queue outside. The other lost many of its regulars. Lee wanted to know why.",
+        "In an economics lesson, Lee mapped the alternatives within walking distance of each café. He used the example to explain price elasticity in an interview and later went on to study business at The Hong Kong Polytechnic University."
       ]
     }
   },
   "questions": [
     {
-      "title": "Which IB and A-Level subjects can I study?",
-      "detail": "We cover maths, physics, chemistry, biology and economics. Let us know your IB level or A-Level exam board so we can match you with a tutor."
+      "title": "Can you help with both secondary and university entry?",
+      "detail": "Yes. We help with Hong Kong secondary school entry and transfers, undergraduate applications and master’s admissions. Choose a route to see what to prepare."
     },
     {
-      "title": "Can we start before moving to Hong Kong?",
-      "detail": "Yes. Families can meet an adviser online from mainland China. Bring a recent school report and your preferred start date so we can discuss year groups, teaching languages and interview preparation."
+      "title": "Can we begin before arriving in Hong Kong?",
+      "detail": "Yes. Families in mainland China can start with a recent report and an expected arrival date. For tutoring, share a marked paper and the IB level or A-Level exam board."
     },
     {
-      "title": "Can I study alongside a full-time job?",
-      "detail": "Yes. We offer evening workshops and flexible one-to-one sessions. Our tutors can support your master’s studies, while your university awards the degree."
+      "title": "Who are the AI courses for?",
+      "detail": "Students can explore study projects, working adults can practise everyday tasks, and companies can discuss training for a whole team."
     }
   ],
   "contact": "Let’s talk.",
@@ -149,5 +326,10 @@
   "manual": "Select the text and copy it with your device.",
   "demo": "Demo only. Edit and copy your message here. Nothing is sent or saved.",
   "close": "Close",
-  "top": "Back to top"
+  "top": "Back to top",
+  "heroIntro": "From a secondary school transfer to a master’s application, we help mainland families plan their next step.",
+  "readMore": "Explore",
+  "back": "All programmes",
+  "source": "Source",
+  "suggestion": "A question to ask"
 }

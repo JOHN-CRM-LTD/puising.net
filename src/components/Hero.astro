@@ -1,15 +1,16 @@
 ---
-import type { Copy } from '../site';
+import { programmes, pagePath, type Locale } from '../site';
 import Pill from './Pill.astro';
 import UniversityMarquee from './UniversityMarquee.astro';
 import campaign from '../assets/campaign.webp';
 import admissions from '../assets/admissions.webp';
 import tutorial from '../assets/tutorial.webp';
 
-interface Props { copy: Copy }
-const { copy } = Astro.props;
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const { copy } = locale;
 const separator = copy.short === 'EN' ? ' ' : '';
-const featured = copy.courses.flatMap((course, index) => 'tag' in course ? [{ ...course, index }] : []);
+const featured = programmes.map(id => ({ ...copy.courses[id], path: pagePath(locale, id) }));
 ---
 <section class="hero" aria-labelledby="name">
   <div class="sky">
@@ -17,12 +18,13 @@ const featured = copy.courses.flatMap((course, index) => 'tag' in course ? [{ ..
   </div>
   <div class="shell hero-copy">
     <nav class="subjects" aria-label={copy.programmes}>
-      {featured.map(c => <a href="#programmes" data-course={c.index} tabindex="0">{c.tag}</a>)}
+      {featured.map(c => <a href={c.path} tabindex="0">{c.tag}</a>)}
     </nav>
     <div class="lead">
       <h1 id="name" aria-label={copy.heroTitle.join(separator)}>
         {copy.heroTitle.map((line, i) => <span>{i ? separator : ''}{line}</span>)}
       </h1>
+      <p>{copy.heroIntro}</p>
       <Pill class="light explore" direction="down" href="#programmes">{copy.explore}</Pill>
     </div>
     <ul class="highlights">
@@ -88,15 +90,15 @@ const featured = copy.courses.flatMap((course, index) => 'tag' in course ? [{ ..
     background: #ffffff16; border: 1px solid #ffffff5e;
     transition: background .3s, color .3s;
   }
-  .subjects a::before { content: ''; width: .45em; aspect-ratio: 1; border-radius: 50%; background: var(--lime); }
-  .subjects a:is(:hover,:focus-visible) { color: var(--black); background: white; }
-  .subjects a:is(:hover,:focus-visible)::before { background: var(--pine); }
+  .subjects a::before { content: ''; width: .45em; aspect-ratio: 1; border-radius: 50%; background: var(--powder); }
+  .subjects a:is(:hover,:focus-visible) { color: var(--navy); background: white; }
+  .subjects a:is(:hover,:focus-visible)::before { background: var(--blue); }
   .lead {
-    flex: 1 0 auto; display: flex; flex-direction: column; justify-content: space-evenly;
-    padding-block: clamp(32px,min(6svh,4vw),90px) 12px;
+    flex: 1 0 auto; display: flex; flex-direction: column; justify-content: center;
+    padding-block: clamp(32px,min(6svh,4vw),90px);
   }
   h1 {
-    margin-bottom: clamp(26px,3.6svh,44px);
+    margin-bottom: clamp(18px,2.8svh,35px);
     font-size: clamp(64px,min(5.91vw,9.6svh),145px); line-height: .935;
     letter-spacing: -.04em; word-spacing: .025em; font-weight: 650;
   }
@@ -105,18 +107,22 @@ const featured = copy.courses.flatMap((course, index) => 'tag' in course ? [{ ..
     line-height: 1.2; letter-spacing: .025em;
   }
   h1 span { display: block; }
+  .lead p {
+    font-size: clamp(16px,1.3vw,25px); max-width: min(35vw,38ch);
+    line-height: 1.5; margin-bottom: clamp(24px,4svh,48px); text-wrap: pretty;
+  }
   .lead :global(.pill) { font-size: clamp(15px,1.09vw,21px); padding: .42em .42em .42em 1.32em; }
   .lead :global(.disc) { width: 2.45em; }
   .highlights {
-    display: grid; grid-template-columns: 31% 37% 32%;
-    list-style: none; padding: .95vw 0 0;
-    width: 36vw; border-top: 1px solid #ffffff69;
+    display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: clamp(6px,.75vw,16px);
+    list-style: none; padding: 0; width: 38vw;
   }
   .highlights li {
     font-size: clamp(12px,1vw,20px); font-weight: 530; line-height: 1.38;
-    padding-bottom: .32em;
+    text-wrap: balance;
+    padding: clamp(12px,1.15vw,26px); border-radius: clamp(16px,1.6vw,34px);
+    background: #13354e52; backdrop-filter: blur(12px);
   }
-  .highlights li + li { padding-left: 1.6vw; border-left: 1px solid #ffffff66; }
   .highlights strong { display: block; font-size: clamp(29px,3.07vw,72px); margin-bottom: .13em; letter-spacing: -.035em; }
   .opening { display: none; }
   @media (prefers-reduced-motion: no-preference) {
@@ -153,21 +159,29 @@ const featured = copy.courses.flatMap((course, index) => 'tag' in course ? [{ ..
     .hero-copy { width: 47%; }
     .highlights { width: 36vw; }
   }
+  @media (min-width: 761px) and (max-width: 960px) {
+    .highlights { width: 40vw; }
+    .highlights li { padding-inline: 9px; }
+  }
   @media (max-width: 760px) {
     .hero { background: linear-gradient(155deg,#16497b,#598eb7); }
     .hero-copy { width: auto; min-height: 100svh; padding: calc(var(--header) + 9px) 0 min(71vw,47svh); }
     .sky { inset: auto 0 0; height: min(76vw,50svh); mask-image: linear-gradient(transparent,black 13%); }
     .sky img { object-position: right 10%; width: 100%; height: 100%; mask-image: none; }
     .sky::after { display: none; }
-    .lead { padding-top: clamp(15px,2svh,36px); }
+    .lead { padding-block: clamp(20px,3.8svh,36px) 10px; }
+    .lead p { max-width: 40ch; margin-bottom: 20px; font-size: clamp(15px,3.6vw,18px); }
     h1 { font-size: clamp(50px,min(15.7vw,8.2svh),78px); line-height: .94; }
-    h1:lang(zh) { font-size: clamp(42px,min(15vw,7.2svh),76px); }
+    h1:lang(zh) { font-size: clamp(39px,min(13.4vw,7.2svh),76px); }
     .lead :global(.pill) { font-size: 14px; padding: 5px 5px 5px 17px; }
     .subjects a { padding: .6em .8em; }
-    .highlights { width: min(100%,440px); padding-top: 12px; grid-template-columns: 32% 36% 32%; }
-    .highlights li { font-size: clamp(11px,3vw,13px); }
-    .highlights li + li { padding-left: 3vw; }
+    .highlights { width: min(100%,440px); padding-top: 12px; }
+    .highlights li { font-size: clamp(11px,3vw,13px); padding: 10px; }
     .highlights strong { font-size: clamp(27px,7.5vw,38px); }
     .photos { width: 37vw; }
+  }
+  @media (max-width: 350px) {
+    .subjects a { padding-inline: .62em; }
+    .subjects a::before { display: none; }
   }
 </style>

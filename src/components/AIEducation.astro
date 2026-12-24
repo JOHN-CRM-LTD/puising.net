@@ -1,0 +1,78 @@
+---
+import type { Copy } from '../site';
+import workshop from '../assets/adult.webp';
+import Pill from './Pill.astro';
+import SectionTitle from './SectionTitle.astro';
+import Source from './Source.astro';
+interface Props { copy: Copy }
+const { copy } = Astro.props;
+const t = copy.courses['ai-education'];
+const evidence = [
+  { metric: '20+', source: 'dotai' },
+  { metric: '40%', source: 'science' },
+  { metric: '15%', source: 'qje' }
+] as const;
+---
+<section class="block" id="guide" aria-label={t.name}>
+  <SectionTitle label={t.name} title={t.guide} english={copy.short === 'EN'} />
+  <p class="context">{t.external}</p>
+  <div class="tiles">
+    {t.options.map((item,i) => (
+      <article class="tile">
+        <div class="audience">{item.name}</div>
+        <h3>{item.title}</h3>
+        <p class="task">{item.task}</p>
+        <div class="evidence">
+          <span class="metric">{evidence[i].metric}</span>
+          <strong>{item.outcome}</strong>
+          <p>{item.evidence}</p>
+        </div>
+        <Source label={copy.source} citation={evidence[i].source} />
+        <Pill href="#enquire" course={i} label={t.ask + ' · ' + item.name}>{t.ask}</Pill>
+      </article>
+    ))}
+  </div>
+</section>
+<section class="block spotlight" id="research">
+  <img src={workshop.src} width={workshop.width} height={workshop.height} alt="" loading="lazy" />
+  <div>
+    <SectionTitle label={t.options[1].name} title={t.chart} english={copy.short === 'EN'} />
+    <p>{t.chartIntro}</p>
+    <figure>
+      {[[t.without,100],[t.with,60]].map(([label, value]) => (
+        <div class="bar">
+          <div class="value"><span>{label}</span><strong>{value}%</strong></div>
+          <div class="track" aria-hidden="true"><span style={{width:value+'%'}}></span></div>
+        </div>
+      ))}
+      <figcaption>{t.baseline}</figcaption>
+    </figure>
+    <Source label={copy.source} citation="science" />
+  </div>
+</section>
+<style>
+  .context { margin-bottom: 2em; max-width: 78ch; }
+  .block .tiles { row-gap: 0; }
+  .tile { display: grid; grid-template-rows: subgrid; grid-row: span 6; }
+  .audience {
+    width: fit-content; padding: .5em 1em; border-radius: 99px; background: var(--selected);
+    color: var(--accent); font-size: .92em; font-weight: 600;
+  }
+  .task { margin-bottom: 2em; }
+  .evidence strong { display: block; line-height: 1.4; font-weight: 620; }
+  .evidence p { font-size: .95em; margin-top: .5em; }
+  .tile :global(.pill) { align-self: end; }
+  figure { margin: 1.65em 0 0; }
+  .bar + .bar { margin-top: 1em; }
+  .value { display: flex; justify-content: space-between; gap: 1em; font-weight: 570; }
+  .track { margin-top: .55em; }
+  .track span { display: block; height: 1em; background: var(--accent); border-radius: 2em; transform-origin: left; }
+  .bar:first-child .track span { background: var(--ink); }
+  figcaption { margin-top: 1.3em; color: var(--secondary); font-size: max(.84em,14px); }
+  @media (max-width: 960px) {
+    .tile { display: block; }
+    .block .tiles { gap: var(--gap); }
+    .task { margin-bottom: 1.5em; }
+    .tile :global(.source) { display: flex; }
+  }
+</style>

@@ -57,7 +57,7 @@ interface Props { label: string }
     const apply = () => {
       root.dataset.theme = dark ? 'dark' : 'light';
       toggle.setAttribute('aria-checked', String(dark));
-      themeColor.content = dark ? '#101512' : '#285c89';
+      themeColor.content = getComputedStyle(root).getPropertyValue(dark || root.hasAttribute('data-programme') ? '--paper' : '--blue').trim();
       try {
         localStorage.setItem('puising-theme', root.dataset.theme);
       } catch { /* The switch still works on this page without storage. */ }

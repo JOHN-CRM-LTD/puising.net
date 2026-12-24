@@ -1,36 +1,39 @@
 ---
-import type { Locale } from '../site';
+import { pagePath, programmes, type Locale, type Programme } from '../site';
 import Languages from './Languages.astro';
 import Pill from './Pill.astro';
 import ThemeSwitch from './ThemeSwitch.astro';
 
-interface Props { locale: Locale }
-const { locale } = Astro.props;
+interface Props { locale: Locale; programme?: Programme }
+const { locale, programme } = Astro.props;
 const t = locale.copy;
 const sections = ['programmes', 'about', 'approach', 'stories', 'faq'] as const;
+const links = programme
+  ? programmes.map(id => ({ href: pagePath(locale, id), label: t.courses[id].tag, current: programme === id }))
+  : sections.map(id => ({ href: '#' + id, label: t[id], current: false }));
 ---
 <a class="skip-link" href="#main" tabindex="0">{t.skip}</a>
-<header class="masthead">
+<header class:list={['masthead', { interior: programme }]}>
   <div class="shell masthead-inner">
-    <a class="brand" href="#top" lang="en" tabindex="0">Puising <span lang="zh-Hant">培升</span></a>
+    <a class="brand" href={programme ? locale.path : '#top'} lang="en" tabindex="0">Puising <span lang="zh-Hant">培升</span></a>
     <nav class="desktop-nav" aria-label={t.menu}>
-      {sections.map((id,i) => <a href={'#'+id} tabindex="0"><small>0{i+1}</small>{t[id]}</a>)}
+      {links.map((link,i) => <a href={link.href} tabindex="0" aria-current={link.current ? 'page' : undefined}><small>0{i+1}</small>{link.label}</a>)}
     </nav>
     <ThemeSwitch label={t.nightMode} />
     <details class="language-picker" data-menu>
       <summary aria-label={t.short + ' · ' + t.language + ' · ' + locale.label}>
         {t.short}<svg width="13" height="8" viewBox="0 0 16 10" aria-hidden="true"><path d="m1 1 7 7 7-7" fill="none" stroke="currentColor" stroke-width="2"/></svg>
       </summary>
-      <Languages locale={locale} class="dropdown-menu" />
+      <Languages locale={locale} programme={programme} class="dropdown-menu" />
     </details>
     <Pill class="enquire" href="#enquire">{t.enquire}</Pill>
     <details class="mobile-menu" data-menu>
       <summary aria-label={t.menu}><span></span><span></span></summary>
       <div class="drawer">
         <nav aria-label={t.menu}>
-          {sections.map((id,i) => <a href={'#'+id} tabindex="0"><small>0{i+1}</small>{t[id]}</a>)}
+          {links.map((link,i) => <a href={link.href} tabindex="0" aria-current={link.current ? 'page' : undefined}><small>0{i+1}</small>{link.label}</a>)}
         </nav>
-        <Languages locale={locale} />
+        <Languages locale={locale} programme={programme} />
       </div>
     </details>
   </div>
@@ -47,10 +50,10 @@ const sections = ['programmes', 'about', 'approach', 'stories', 'faq'] as const;
     color: white;
     transition: background-color .34s, color .34s, box-shadow .34s;
   }
-  .masthead.scrolled, .masthead:has(.mobile-menu[open]) {
+  .masthead.scrolled, .masthead.interior, .masthead:has(.mobile-menu[open]) {
     --switch-icon: var(--paper);
     background: color-mix(in srgb, var(--paper) 94%, transparent); color: var(--ink);
-    backdrop-filter: blur(18px); box-shadow: 0 1px #0b0f0d14;
+    backdrop-filter: blur(18px);
   }
   .masthead-inner, .desktop-nav, nav a, summary {
     display: flex; align-items: center;
@@ -66,7 +69,7 @@ const sections = ['programmes', 'about', 'approach', 'stories', 'faq'] as const;
   }
   small { font-size: .85em; font-weight: 600; opacity: .92; }
   .desktop-nav a:is(:hover,[aria-current]) { background: #ffffff24; }
-  .scrolled .desktop-nav a:is(:hover,[aria-current]) { background: var(--hover); }
+  :is(.scrolled,.interior) .desktop-nav a:is(:hover,[aria-current]) { background: var(--hover); }
   summary { min-height: 44px; }
   .language-picker { position: relative; }
   .language-picker summary { gap: .45em; font-weight: 650; }
@@ -75,7 +78,7 @@ const sections = ['programmes', 'about', 'approach', 'stories', 'faq'] as const;
   .language-picker :global(.languages) {
     position: absolute; top: calc(100% + 8px); right: 0;
     min-width: 148px; color: var(--ink); padding: 8px;
-    background: var(--panel); box-shadow: 0 12px 34px #041a1426;
+    background: var(--panel); box-shadow: 0 12px 34px #102b4326;
     border-radius: 18px;
   }
   .language-picker :global(.languages a) {
@@ -111,9 +114,11 @@ const sections = ['programmes', 'about', 'approach', 'stories', 'faq'] as const;
       box-shadow: 0 15px 22px #09285d12;
     }
     .drawer nav a {
-      gap: 20px; min-height: 66px; border-bottom: 1px solid var(--line);
+      gap: 16px; min-height: 60px; border-radius: 20px; margin-top: 8px; padding: 10px 18px;
+      background: var(--hover);
       font: 610 clamp(24px, 6vw, 34px)/1.2 var(--display); letter-spacing: -.04em;
     }
+    .drawer nav a[aria-current] { background: var(--selected); }
     .drawer small { font-size: 14px; }
     .drawer :global(.languages) { display: flex; gap: 2vw; margin-top: 16px; font-size: 15px; }
     .drawer :global(.languages a) { display: flex; align-items: center; min-height: 44px; padding-inline: 10px; }

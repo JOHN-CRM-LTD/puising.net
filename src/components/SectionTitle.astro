@@ -1,0 +1,7 @@
+---
+import Star from './Star.astro';
+interface Props { label: string; title: string[]; english: boolean }
+const { label, title, english } = Astro.props;
+---
+<div class="section-title"><Star />{label}</div>
+<h2>{title[0]}{(english || /^\d/.test(title[1]) || /AI$/.test(title[0])) && ' '}<span>{title[1]}</span></h2>

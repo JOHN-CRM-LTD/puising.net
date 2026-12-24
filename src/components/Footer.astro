@@ -1,15 +1,26 @@
 ---
-import { contactUrl, type Locale } from '../site';
+import { contactUrl, topicsFor, type Locale, type Programme } from '../site';
 import Arrow from './Arrow.astro';
-interface Props { locale: Locale }
-const { locale } = Astro.props;
+interface Props { locale: Locale; programme?: Programme }
+const { locale, programme } = Astro.props;
 const t = locale.copy;
+const topics = topicsFor(t, programme);
 ---
 <footer id="enquire" aria-labelledby="contact-name">
   <div class="shell">
     <div class="contact">
       <h2 id="contact-name">{t.contact}</h2>
-      {contactUrl ? <a class="channel" href={contactUrl}>{t.channel}<Arrow /></a> :
+      {contactUrl ? (
+        <div class="live-contact">
+          <label>{t.suggestion}
+            <select class="live-topic" aria-label={t.choose}>
+              {topics.map(topic => <option value={topic.message}>{topic.name}</option>)}
+            </select>
+          </label>
+          <p aria-live="polite">{topics[0].message}</p>
+          <a class="channel" href={contactUrl}>{t.channel}<Arrow /></a>
+        </div>
+      ) :
         <details class="planner">
           <summary class="channel">
             <span class="closed">{t.enquire}</span><span class="opened">{t.close}</span><Arrow />
@@ -22,13 +33,13 @@ const t = locale.copy;
               <div class="picker">
                 <button type="button" class="picker-toggle" role="combobox" aria-expanded="false"
                   aria-controls="programme-options" aria-labelledby="programme-label programme-name">
-                  <span id="programme-name">{t.courses[0].name}</span>
+                  <span id="programme-name">{topics[0].name}</span>
                   <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="m4 7 6 6 6-6" />
                   </svg>
                 </button>
                 <ul id="programme-options" class="dropdown-menu" role="listbox" aria-labelledby="programme-label" hidden>
-                  {t.courses.map((course, i) => (
+                  {topics.map((course, i) => (
                     <li id={'programme-option-' + i} role="option" aria-selected={i === 0 ? 'true' : 'false'} data-message={course.message}>
                       <span>{course.name}</span>
                       <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -40,7 +51,7 @@ const t = locale.copy;
               </div>
             </div>
             <label>{t.message}
-              <textarea rows="3" spellcheck="false">{t.courses[0].message}</textarea>
+              <textarea rows="3" spellcheck="false">{topics[0].message}</textarea>
             </label>
             <div class="enhanced actions">
               <button class="pill" type="button">{t.copy}<span class="disc">
@@ -54,7 +65,7 @@ const t = locale.copy;
         </details>}
     </div>
     <div class="bottom">
-      <a class="brand" href="#top" lang="en">Puising <span lang="zh-Hant">培升</span></a>
+      <a class="brand" href={programme ? locale.path : '#top'} lang="en">Puising <span lang="zh-Hant">培升</span></a>
       <a href="#top">{t.top}<Arrow direction="up" /></a>
     </div>
   </div>
@@ -70,7 +81,10 @@ const t = locale.copy;
     font: 610 clamp(23px,2.25vw,52px)/1.25 var(--display); min-height: 44px;
     letter-spacing: -.04em; margin: 1.1vw 0 0 auto;
   }
-  .planner { width: min(48%,650px); }
+  .planner, .live-contact { width: min(48%,650px); }
+  .live-contact p { margin-top: 16px; color: var(--secondary); }
+  .live-topic { width: 100%; padding: 14px; border: 0; background: var(--panel); border-radius: 16px; }
+  @media (scripting: none) { .live-contact label, .live-contact p { display: none; } }
   .planner:not([open]) .opened, [open] .closed { display: none; }
   [open] .channel :global(svg) { rotate: -90deg; }
   .draft { display: grid; gap: 22px; margin-top: 25px; }
@@ -100,7 +114,7 @@ const t = locale.copy;
   [role="listbox"] {
     position: absolute; z-index: 2; inset: calc(100% + 8px) 0 auto; padding: 7px;
     background: var(--panel); border-radius: 20px; list-style: none;
-    box-shadow: 0 14px 40px #061c1626, 0 2px 8px #061c160a;
+    box-shadow: 0 14px 40px #102b4326, 0 2px 8px #102b430a;
     overflow: auto; animation: menu-in .24s var(--ease);
   }
   [role="listbox"].above { inset: auto 0 calc(100% + 8px); }
@@ -130,7 +144,7 @@ const t = locale.copy;
     .contact { flex-direction: column; padding-bottom: 44px; gap: 24px; }
     h2:lang(zh) { font-size: 11vw; }
     .channel { margin: 0; }
-    .planner { width: 100%; }
+    .planner, .live-contact { width: 100%; }
     .bottom { flex-wrap: wrap; padding-block: 20px; }
     .picker-toggle, textarea { padding: 14px 16px; border-radius: 15px; }
   }

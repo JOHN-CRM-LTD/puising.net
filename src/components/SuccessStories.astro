@@ -69,7 +69,7 @@ const profiles = [
 
 <style>
   .stories {
-    background: #fcfaf7; color: var(--ink);
+    background: #f5faff; color: var(--ink);
     padding: clamp(48px,4.5vw,100px) var(--gutter);
   }
   :global([data-theme="dark"]) .stories { background: var(--paper); }
@@ -94,7 +94,7 @@ const profiles = [
     display: flex; flex-direction: column; align-items: start; justify-content: end;
     position: relative; isolation: isolate; overflow: clip;
     width: 100%; aspect-ratio: 10 / 19; border-radius: 6cqi;
-    background: var(--pine); color: white;
+    background: var(--navy); color: white;
     text-align: left; padding: 8.5cqi; line-height: 1.45;
   }
   img, .story-card::after {
@@ -112,16 +112,16 @@ const profiles = [
   }
   .story-card::after {
     content: ''; z-index: -1;
-    background: linear-gradient(transparent 27%, #0c090811 38%, #0c09089c 62%, #0c0908e8);
+    background: linear-gradient(transparent 27%, #081c2e11 38%, #081c2e9c 62%, #081c2ee8);
   }
   .intake {
     position: absolute; top: 6cqi; right: 6cqi;
-    padding: .72em 1.05em; border-radius: 99px; background: #fffcf8f5; color: #292422;
+    padding: .72em 1.05em; border-radius: 99px; background: #f5fafff5; color: var(--navy);
     font-size: clamp(10px,4cqi,14px); line-height: 1.1; letter-spacing: .18em;
     text-transform: uppercase; font-weight: 650;
   }
   .school {
-    font-size: clamp(11px,4.45cqi,16px); letter-spacing: .13em; color: #fffaf2;
+    font-size: clamp(11px,4.45cqi,16px); letter-spacing: .13em; color: #edf7ff;
   }
   .school:lang(en) { letter-spacing: .025em; }
   .student {
@@ -131,16 +131,16 @@ const profiles = [
   .subject { font-size: clamp(12px,5cqi,18px); text-wrap: pretty; }
   .read {
     display: flex; width: 100%; align-items: center; justify-content: space-between;
-    border-top: 1px solid #ffffff40; margin-top: 6cqi; padding-top: 6cqi;
+    margin-top: 8cqi;
     font-size: clamp(11px,4.6cqi,17px);
   }
   .read span {
     display: grid; place-items: center; width: 12cqi; aspect-ratio: 1;
-    border-radius: 50%; color: var(--black); background: #fffcf8; font-size: 5.7cqi;
+    border-radius: 50%; color: var(--navy); background: #f5faff; font-size: 5.7cqi;
     transition: background-color .25s;
   }
   .story-card:focus-visible { outline-color: var(--accent); }
-  .story-card:is(:hover,:focus-visible) .read span { background: var(--lime); }
+  .story-card:is(:hover,:focus-visible) .read span { background: var(--sky); }
   .story-card:is(:hover,:focus-visible) :global(.arrow) { animation: none; }
 
   :global(html:has(.stories dialog[open])) { overflow: hidden; }
@@ -150,7 +150,7 @@ const profiles = [
     font: inherit;
   }
   dialog::backdrop {
-    background-color: rgb(5 15 12 / 52%);
+    background-color: rgb(8 28 46 / 52%);
     backdrop-filter: blur(16px);
     transition: background-color .46s ease, backdrop-filter .46s ease;
   }
@@ -204,7 +204,7 @@ const profiles = [
     .subject { font-size: clamp(13px,4.5cqi,17px); }
     .read { padding-top: 5cqi; margin-top: 5cqi; }
     .story-card::after {
-      background: linear-gradient(transparent 27%, #0c0908a8 54%, #0c0908ed);
+      background: linear-gradient(transparent 27%, #081c2ea8 54%, #081c2eed);
     }
     .stories-header { grid-template-columns: 54% 44%; }
   }

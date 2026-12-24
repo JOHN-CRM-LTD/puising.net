@@ -1,0 +1,68 @@
+---
+import type { Copy } from '../site';
+import Pill from './Pill.astro';
+import SectionTitle from './SectionTitle.astro';
+import Source from './Source.astro';
+interface Props { copy: Copy }
+const { copy } = Astro.props;
+const t = copy.courses.tutoring;
+---
+<section class="block" id="guide" aria-label={t.name}>
+  <SectionTitle label={t.name} title={t.guide} english={copy.short === 'EN'} />
+  <div class="qualifications">
+    {t.options.map((item,i) => (
+      <article class="tile">
+        <h3>{item.name}</h3>
+        <div class="total"><span class="metric">{i === 0 ? 45 : 3}</span>{i === 0 ? t.outOf : t.typical}</div>
+        {i === 0 ? (
+          <div class="points">
+            <div class="segments" aria-hidden="true">
+              {Array.from({ length: 7 }, () => <span />)}
+            </div>
+            <div class="legend"><span>{t.subjectPoints} · 42</span><span>{t.corePoints} · 3</span></div>
+          </div>
+        ) : (
+          <div class="papers">
+            {t.subjects.map(subject => <span>{subject}</span>)}
+          </div>
+        )}
+        <p>{item.description}</p>
+        <Source label={copy.source} citation={i === 0 ? 'ib' : 'cambridge'} />
+        <Pill href="#enquire" course={i} label={t.ask + ' · ' + item.name}>{t.ask}</Pill>
+      </article>
+    ))}
+  </div>
+</section>
+<section class="block" id="lesson">
+  <SectionTitle label={copy.approach} title={t.lesson} english={copy.short === 'EN'} />
+  <ol class="tiles">
+    {t.steps.map((step,i) => (
+      <li class="tile">
+        <span class="point" aria-hidden="true">0{i+1}</span>
+        <h3>{step.title}</h3>
+        <p>{step.detail}</p>
+      </li>
+    ))}
+  </ol>
+</section>
+<style>
+  .qualifications { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: var(--gap); }
+  article { display: flex; flex-direction: column; align-items: flex-start; }
+  .qualifications h3 { margin: 0; }
+  .total { display: flex; gap: 16px; align-items: center; margin-block: 1.6em 1.15em; font-weight: 550; }
+  .total .metric { flex: none; white-space: nowrap; margin: 0; }
+  .points, .papers { width: 100%; min-height: 62px; margin-bottom: 1.25em; }
+  .segments { height: 18px; display: grid; grid-template-columns: repeat(6,7fr) 3fr; gap: 4px; }
+  .segments span { background: var(--accent); border-radius: 6px; }
+  .segments span:last-child { background: var(--ink); }
+  .legend { display: flex; justify-content: space-between; gap: 8px; font-size: .89em; font-weight: 550; margin-top: 10px; }
+  .legend span:first-child { color: var(--accent); }
+  .papers { display: flex; gap: .4em; }
+  .papers span {
+    flex: 1; background: var(--selected); color: var(--accent); border-radius: 14px;
+    display: grid; place-items: center; font-size: clamp(13px,1.15vw,20px); font-weight: 600;
+  }
+  .qualifications p { flex: 1; }
+  ol { list-style: none; padding: 0; }
+  @media (max-width: 760px) { .qualifications { grid-template-columns: 1fr; } }
+</style>

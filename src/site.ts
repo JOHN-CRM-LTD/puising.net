@@ -10,10 +10,27 @@ export const locales = [
 
 export type Locale = typeof locales[number];
 export type Copy = typeof traditional;
+export const programmes = ['admissions', 'tutoring', 'ai-education'] as const;
+export type Programme = typeof programmes[number];
 
-function hasDraftText(value: unknown): boolean {
-  if (typeof value === 'string') return !value.trim() || value.includes('[');
-  return typeof value === 'object' && value !== null && Object.values(value).some(hasDraftText);
+export function pagePath(locale: Locale, programme?: Programme) {
+  return programme ? locale.path + programme + '/' : locale.path;
+}
+
+export const pages = locales.flatMap(locale =>
+  [undefined, ...programmes].map(programme => ({ locale, programme, path: pagePath(locale, programme) }))
+);
+
+// The enquiry topic list mirrors the options on the current programme page.
+export function topicsFor(copy: Copy, programme?: Programme): { name: string; message: string }[] {
+  return programme ? copy.courses[programme].options : programmes.map(id => copy.courses[id]);
+}
+
+function complete(value: unknown, reference: unknown): boolean {
+  if (typeof reference === 'string') return typeof value === 'string' && !!value.trim() && !value.includes('[');
+  if (typeof value !== 'object' || !value || !reference || typeof reference !== 'object') return false;
+  return Object.keys(value).length === Object.keys(reference).length &&
+    Object.entries(reference).every(([key, item]) => complete((value as Record<string, unknown>)[key], item));
 }
 
 // There is one destination across languages. The site never collects enquiry data.
@@ -23,9 +40,8 @@ export function publication(destination?: string) {
     throw new Error('PUBLIC_CONTACT_URL must be an HTTPS, email or phone link.');
   }
   const incomplete = locales.filter(({ copy }) =>
-    copy.courses.length !== 5 || hasDraftText(copy) ||
-    copy.questions.length !== traditional.questions.length ||
-    copy.features.length !== traditional.features.length
+    !complete(copy, traditional) || Object.keys(copy.courses).length !== programmes.length ||
+    programmes.some(id => copy.courses[id]?.options.length !== (id === 'tutoring' ? 2 : 3))
   ).map(locale => locale.lang);
   return { contactUrl, incomplete, isDraft: !contactUrl || incomplete.length > 0 };
 }

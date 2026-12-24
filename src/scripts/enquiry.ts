@@ -1,4 +1,23 @@
 const planner = document.querySelector<HTMLDetailsElement>('.planner');
+const liveTopic = document.querySelector<HTMLSelectElement>('.live-topic');
+const enquiryLinks = document.querySelectorAll<HTMLAnchorElement>('a[href="#enquire"]');
+const initialTopic = Number(document.querySelector<HTMLElement>('.masthead .enquire')?.dataset.enquiry ?? 0);
+
+// Leave the configured contact URL untouched. The visitor decides what to share.
+if (liveTopic) {
+  const suggestion = document.querySelector<HTMLElement>('.live-contact p')!;
+  const refresh = () => { suggestion.textContent = liveTopic.value; };
+  liveTopic.selectedIndex = initialTopic;
+  liveTopic.addEventListener('change', refresh);
+  refresh();
+  for (const link of enquiryLinks) {
+    link.addEventListener('click', () => {
+      if (link.dataset.enquiry !== undefined) liveTopic.selectedIndex = Number(link.dataset.enquiry);
+      refresh();
+    });
+  }
+}
+
 if (planner) {
   const picker = planner.querySelector<HTMLElement>('.picker')!;
   const trigger = picker.querySelector('button')!;
@@ -119,8 +138,9 @@ if (planner) {
       status.textContent = status.dataset.manual!;
     }
   });
+  if (initialTopic) choose(initialTopic);
   if (location.hash === '#enquire') planner.open = true;
-  for (const link of document.querySelectorAll<HTMLAnchorElement>('a[href="#enquire"]')) {
+  for (const link of enquiryLinks) {
     link.addEventListener('click', () => {
       planner.open = true;
       if (link.dataset.enquiry) choose(Number(link.dataset.enquiry));
