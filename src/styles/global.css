@@ -155,12 +155,6 @@ body {
   overflow-wrap: anywhere;
 }
 body:lang(zh) { letter-spacing: .01em; }
-/* Keep small labels legible as the background fades into and out of About. */
-:root:not([data-theme="dark"]) main[data-scene="tint"] { color: black; }
-main[data-scene="deep"] { color: white; }
-main:is([data-scene="tint"], [data-scene="deep"]) :is(.programmes, .approach) {
-  --accent: currentColor; --secondary: currentColor;
-}
 h1, h2, h3, p, ul, ol { margin: 0; }
 h1, h2, h3, .display {
   font: 630 clamp(42px,5.35vw,122px)/.99 var(--display);

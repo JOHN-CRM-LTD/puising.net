@@ -82,7 +82,6 @@ const { copy } = Astro.props;
   .approach { background: var(--teaching-blue); padding-block: var(--section); }
   /* The page supplies a single animated colour underneath both sections. */
   :global(main[data-scene]) :is(.about, .approach) { background: transparent; }
-  :global(main[data-scene]) .about { color: inherit; }
   :global(main[data-scene]) .portrait {
     /* Soften only the edges of the rectangular photograph. */
     mask-image: linear-gradient(transparent, black 10%, black 84%, transparent);

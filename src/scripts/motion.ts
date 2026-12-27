@@ -24,10 +24,6 @@ function animateScenes() {
     main.style.backgroundColor = teachingMix > 0
       ? `color-mix(in srgb, var(--about-blue), var(--teaching-blue) ${teachingMix * 100}%)`
       : `color-mix(in srgb, var(--paper), var(--about-blue) ${aboutMix * 100}%)`;
-    // The two light-mode blends cross 0.18 relative luminance at these points.
-    const deep = aboutMix >= .927 && teachingMix < .092;
-    const tone = deep ? 'deep' : aboutMix > .13 && teachingMix < .86 ? 'tint' : 'paper';
-    if (main.dataset.scene !== tone) main.dataset.scene = tone;
     portrait.style.opacity = String(ease(clamp((p - .33) / .44)) * (1 - teachingMix));
   }
 
@@ -41,6 +37,7 @@ function animateScenes() {
     const tween = follow(next);
     if (Math.abs(next - scene.progress) > .9) tween.progress(1);
   }
+  main.dataset.scene = '';
   paint();
   const resize = new ResizeObserver(update);
   resize.observe(main);
