@@ -26,7 +26,9 @@ function headings(copy) {
 export function getStaticPaths() {
   // Language names and the brand are available on every route.
   const text = '培升' + JSON.stringify(locales);
-  const fonts = [];
+  const fonts = [
+    { family: 'sans-hk', weight: 700, subset: 'chinese-hongkong', text: '培升' },
+  ];
   for (const { lang, copy } of locales) {
     if (lang === 'en') continue;
     const script = lang === 'zh-Hant' ? 'tc' : 'sc';

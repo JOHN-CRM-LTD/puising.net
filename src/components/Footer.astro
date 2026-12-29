@@ -1,6 +1,7 @@
 ---
 import { contactUrl, topicsFor, type Locale, type Programme } from '../site';
 import Arrow from './Arrow.astro';
+import Brand from './Brand.astro';
 interface Props { locale: Locale; programme?: Programme }
 const { locale, programme } = Astro.props;
 const t = locale.copy;
@@ -65,14 +66,15 @@ const topics = topicsFor(t, programme);
         </details>}
     </div>
     <div class="bottom">
-      <a class="brand" href={programme ? locale.path : '#top'} lang="en">Puising <span lang="zh-Hant">培升</span></a>
+      <a class="brand" href={programme ? locale.path : '#top'} lang="en"><Brand /> Puising</a>
       <a href="#top">{t.top}<Arrow direction="up" /></a>
     </div>
   </div>
 </footer>
 <style>
   footer { background: var(--footer); padding-top: calc(var(--section) * .8); }
-  .contact, .bottom, .bottom a, .channel, .actions { display: flex; align-items: center; gap: .6em; }
+  .contact, .bottom, .bottom a:last-child, .channel, .actions { display: flex; align-items: center; gap: .6em; }
+  .brand { color: light-dark(black, white); }
   .contact, .bottom { justify-content: space-between; }
   .contact { align-items: flex-start; padding-bottom: 5vw; }
   h2 { font-size: clamp(58px,7vw,158px); }
@@ -147,6 +149,10 @@ const topics = topicsFor(t, programme);
     .planner, .live-contact { width: 100%; }
     .bottom { flex-wrap: wrap; padding-block: 20px; }
     .picker-toggle, textarea { padding: 14px 16px; border-radius: 15px; }
+  }
+  @media (max-width: 640px) {
+    /* Mobile chat sits 16px from the edge. Leave 12px between it and the link. */
+    .bottom { padding-inline-end: calc(84px - var(--gutter)); }
   }
 </style>
 <script>

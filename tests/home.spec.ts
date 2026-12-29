@@ -53,6 +53,28 @@ test('localised metadata, language alternates and preview safeguards', async ({ 
   }
 });
 
+test('header and footer keep the academy emblem left of 培升 in both themes', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/en/#enquire');
+  await page.evaluate(() => document.fonts.ready);
+  const footer = page.locator('footer .brand');
+  await expect(footer).toHaveText('培升 Puising');
+  await expect(footer).toHaveCSS('font-family', /Manrope/);
+  for (const brand of [page.locator('header .brand'), footer]) {
+    const name = brand.locator('span');
+    await expect(name).toHaveCSS('font-family', /Noto Sans HK/);
+    const emblem = brand.locator('svg');
+    await expect(emblem).toHaveCSS('fill', 'rgb(0, 0, 0)');
+    expect(await emblem.evaluate(el => el.getBoundingClientRect().right))
+      .toBeLessThan(await name.evaluate(el => el.getBoundingClientRect().left));
+  }
+  await page.getByRole('switch').click();
+  await expect(page.locator('header .brand svg')).toHaveCSS('fill', 'rgb(255, 255, 255)');
+  await expect(footer.locator('svg')).toHaveCSS('fill', 'rgb(255, 255, 255)');
+  await footer.click();
+  await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
+});
+
 test('each language loads Puising WebChat once and leaves its corner clear', async ({ page }) => {
   for (const [path] of languages) {
     await page.goto(path);

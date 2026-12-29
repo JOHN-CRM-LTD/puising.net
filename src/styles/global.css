@@ -19,6 +19,18 @@
   font-display: swap;
 }
 @font-face {
+  font-family: Manrope;
+  src: url('@fontsource/manrope/files/manrope-latin-700-normal.woff2') format('woff2');
+  font-weight: 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Noto Sans HK';
+  src: url('/fonts/sans-hk-700.woff2') format('woff2');
+  font-weight: 700;
+  font-display: swap;
+}
+@font-face {
   font-family: 'Noto Sans TC';
   src: url('/fonts/sans-tc-400.woff2') format('woff2');
   font-weight: 400;
@@ -181,10 +193,11 @@ summary::-webkit-details-marker { display: none; }
   align-items: center;
   gap: .23em;
   min-height: 44px;
-  font: 800 clamp(21px,1.83vw,34px)/1 var(--sans);
-  letter-spacing: -.055em;
+  font: 700 clamp(21px,1.83vw,34px)/1 Manrope, var(--sans);
+  letter-spacing: normal;
+  white-space: nowrap;
 }
-.brand span { font: 700 .93em/1 'Noto Sans TC', sans-serif; letter-spacing: -.05em; }
+.brand span { font: 700 .93em/1 'Noto Sans HK', 'Noto Sans TC', sans-serif; }
 .dropdown-menu:not([hidden]) { display: grid; gap: 4px; }
 .languages a:lang(zh-Hant) { font-family: 'Noto Sans TC', sans-serif; }
 .languages a:lang(zh-Hans) { font-family: 'Noto Sans SC', sans-serif; }

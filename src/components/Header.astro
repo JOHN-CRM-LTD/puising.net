@@ -1,5 +1,6 @@
 ---
 import { pagePath, programmes, type Locale, type Programme } from '../site';
+import Brand from './Brand.astro';
 import Languages from './Languages.astro';
 import Pill from './Pill.astro';
 import ThemeSwitch from './ThemeSwitch.astro';
@@ -15,13 +16,8 @@ const links = programme
 <a class="skip-link" href="#main" tabindex="0">{t.skip}</a>
 <header class:list={['masthead', { interior: programme }]}>
   <div class="shell masthead-inner">
-    <a class="brand" href={programme ? locale.path : '#top'} lang="en" tabindex="0">
-      <svg role="img" aria-label="Puising" viewBox="365.5 167.5 767 574" width="1.5em" fill="currentColor">
-        <path d="M520 357C541 245 635.5 167.5 749 167.5C862.5 167.5 957 245 978 357C895.5 374.5 819.5 405.5 749 449.5C678.5 405.5 602.5 374.5 520 357Z"/>
-        <path d="M365.5 386.5C506 386.5 637.5 432 749 508C860.5 432 992 386.5 1132.5 386.5V471.5C998 471.5 861.5 516.5 749 604C636.5 516.5 500 471.5 365.5 471.5Z"/>
-        <path transform="translate(0 137.5)" d="M365.5 386.5C506 386.5 637.5 432 749 508C860.5 432 992 386.5 1132.5 386.5V471.5C998 471.5 861.5 516.5 749 604C636.5 516.5 500 471.5 365.5 471.5Z"/>
-      </svg>
-      <span lang="zh-Hant">培升</span>
+    <a class="brand" href={programme ? locale.path : '#top'} aria-label="Puising 培升" lang="en" tabindex="0">
+      <Brand />
     </a>
     <nav class="desktop-nav" aria-label={t.menu}>
       {links.map((link,i) => <a href={link.href} tabindex="0" aria-current={link.current ? 'page' : undefined}><small>0{i+1}</small>{link.label}</a>)}
